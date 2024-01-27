@@ -1,0 +1,25 @@
+C51 COMPILER V9.60.7.0   ________6________A10_5____                                        01/26/2024 02:32:16 PAGE 1   
+
+
+C51 COMPILER V9.60.7.0, COMPILATION OF MODULE ________6________A10_5____
+OBJECT MODULE PLACED IN .\Objects\ยÜภ๖ศýด๚6อจฝำสีป๚A10.5ิดย๋.obj
+COMPILER INVOKED BY: C:\Program Files\Keil_v5\C51\BIN\C51.EXE ยÜภ๖ศýด๚6อจฝำสีป๚A10.5ิดย๋.c OPTIMIZE(8,SPEED) BROWSE INCD
+                    -IR(..\C51) DEBUG OBJECTEXTEND PRINT(.\Listings\ยÜภ๖ศýด๚6อจฝำสีป๚A10.5ิดย๋.lst) TABS(2) OBJECT(.\Objects\ยÜภ๖ศýด๚6อจฝำสีป
+                    -๚A10.5ิดย๋.obj)
+
+line level    source
+
+
+
+MODULE INFORMATION:   STATIC OVERLAYABLE
+   CODE SIZE        =   5459    ----
+   CONSTANT SIZE    =    105    ----
+   XDATA SIZE       =    150    ----
+   PDATA SIZE       =   ----    ----
+   DATA SIZE        =     83      12
+   IDATA SIZE       =      8    ----
+   BIT SIZE         =     21    ----
+END OF MODULE INFORMATION.
+
+
+C51 COMPILATION COMPLETE.  0 WARNING(S),  0 ERROR(S)
