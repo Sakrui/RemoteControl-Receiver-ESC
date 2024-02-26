@@ -85,13 +85,11 @@ u8 xdata address[5];
 u8 code address_0[5] = {'L', 'O', 'V', 'E', '!'}; // 使用LOVE作为对频暗语
 
 u8 hopping[5] = {10, 35, 60, 85, 110};
-bit first, restar;
-bit connecting, lose;
-bit jump_1, jump_2, jump_mode;
+bit restar;
+bit lose;
+bit jump_mode;
 
-u8 NRF_error;
-
-u8 TX_power = 3;
+#define TX_power 3
 
 // 通道输出
 u16 xdata timer1 = 0, timer2 = 0, timer3 = 0, timer4 = 0, timer5 = 0;
@@ -147,41 +145,31 @@ void delay_ms(u8 i)
 
 /**************************************************************************/
 // ROM存储
-u8 EEPROM_read(u8 address_H, u16 address_L) // 读数据
+// 512字节 u8_L *2
+// 双数扇区
+void IAP_address(u8 address_H, u16 address_L)
 {
-	IAP_CMD = 0x01; // 01字节读取
-	if (address_L > 255)
-	{
-		IAP_ADDRH = address_H + 1;
-		IAP_ADDRL = address_L - 255;
-	}
-	else
-	{
-		IAP_ADDRH = address_H;
-		IAP_ADDRL = address_L;
-	}
-
+	if (address_L > 0xff)
+		address_H++;
+	IAP_ADDRH = address_H;
+	IAP_ADDRL = address_L;
+}
+// 读数据
+u8 EEPROM_read(u8 address_H, u16 address_L)
+{
+	IAP_CMD = 0x01; // 01 字节读取
+	IAP_address(address_H, address_L);
 	IAP_TRIG = 0x5a;
 	IAP_TRIG = 0xa5;
 	_nop_();
 	return IAP_DATA;
 }
-
-void EEPROM_write(u8 address_H, u16 address_L, u8 byte) // 写入数据
+// 写入数据
+void EEPROM_write(u8 address_H, u16 address_L, u8 byte)
 {
-	IAP_CMD = 0x02; // 10字节写入
+	IAP_CMD = 0x02; // 10 字节写入
 	IAP_DATA = byte;
-	if (address_L > 255) // 512字节 u8_L+1
-	{
-		IAP_ADDRH = address_H + 1;
-		IAP_ADDRL = address_L - 255;
-	}
-	else
-	{
-		IAP_ADDRH = address_H;
-		IAP_ADDRL = address_L;
-	}
-
+	IAP_address(address_H, address_L);
 	IAP_TRIG = 0x5a;
 	IAP_TRIG = 0xa5;
 	_nop_();
@@ -197,23 +185,20 @@ void EEPROM_clean(u8 address_H) // 擦除数据
 	_nop_();
 }
 
-u8 EEPROM_test(u8 address_H)
+bit EEPROM_test(u8 address_H)
 {
 	IAP_CONTR = 0x83; // 10000011IAP使能
 
 	EEPROM_clean(address_H);
-	EEPROM_write(address_H, 0, 0x88);
-	if (EEPROM_read(address_H, 0) == 0x88)
-	{
-		EEPROM_clean(address_H);
-		EEPROM_write(address_H, 0, 0x55);
-		if (EEPROM_read(address_H, 0) == 0x55)
-		{
-			return 1;
-		}
-	}
-
-	return 0;
+	EEPROM_write(address_H, 0, 0x88); // 重复两次(待优化)
+	if (EEPROM_read(address_H, 0) != 0x88)
+		return 0;
+	EEPROM_clean(address_H);
+	EEPROM_write(address_H, 0, 0x55);
+	if (EEPROM_read(address_H, 0) != 0x55)
+		return 0;
+	// EEPROM_clean(address_H);
+	return 1;
 }
 
 void DATA_read()
@@ -232,12 +217,9 @@ void DATA_read()
 	sum_read <<= 8;
 	sum_read += EEPROM_read(0, 41);
 
-	if (TEMP_DATA[0] != 0xab || sum != sum_read) // 比较校验和
-	{
+	IAP_CONTR = 0;
 
-		first = 1;
-	}
-	else
+	if (TEMP_DATA[0] == 0xab && sum == sum_read) // 比较校验和
 	{
 		hopping[0] = TEMP_DATA[1];
 		hopping[1] = TEMP_DATA[2];
@@ -289,13 +271,13 @@ void DATA_read()
 		CH8_SW = TEMP_DATA[38];
 		SBUS = TEMP_DATA[39];
 	}
-
-	IAP_CONTR = 0;
+	else
+		restar = 1;
 }
 void DATA_save()
 {
 	u8 i;
-	u16 sum;
+	u16 sum = 0;
 
 	TEMP_DATA[0] = 0xab;
 
@@ -341,22 +323,15 @@ void DATA_save()
 	TEMP_DATA[38] = CH8_SW;
 	TEMP_DATA[39] = SBUS;
 
-	sum = 0;
 	for (i = 0; i < 40; i++)
-	{
 		sum += TEMP_DATA[i];
-	}
 	TEMP_DATA[40] = sum >> 8; // 写入校验和
 	TEMP_DATA[41] = sum;
 
 	IAP_CONTR = 0x83;
 	EEPROM_clean(0);
-
 	for (i = 0; i < 42; i++)
-	{
 		EEPROM_write(0, i, TEMP_DATA[i]);
-	}
-
 	IAP_CONTR = 0;
 }
 /**************************************************************************/
@@ -384,6 +359,34 @@ void REG_write(u8 address, u8 command)
 	SPI(command);
 	CSN = 1;
 }
+// 发送地址
+void TX_address(u8 DATA_IN[])
+{
+	CE = 0;
+	CSN = 0;
+	SPI(0x20 + 0x10);
+	SPI(DATA_IN[0]);
+	SPI(DATA_IN[1]);
+	SPI(DATA_IN[2]);
+	SPI(DATA_IN[3]);
+	SPI(DATA_IN[4]);
+	CSN = 1;
+	CE = 1;
+}
+// P0接收地址
+void RX_address(u8 DATA_IN[])
+{
+	CE = 0; // 待机状态写入 ?
+	CSN = 0;
+	SPI(0x20 + 0x0a);
+	SPI(DATA_IN[0]);
+	SPI(DATA_IN[1]);
+	SPI(DATA_IN[2]);
+	SPI(DATA_IN[3]);
+	SPI(DATA_IN[4]);
+	CSN = 1;
+	CE = 1;
+}
 
 void FIFO_write(u8 DATA_OUT[], u8 lengh)
 {
@@ -404,139 +407,116 @@ void FIFO_read(u8 DATA_IN[], u8 lengh)
 		DATA_IN[i] = SPI(0);
 	CSN = 1;
 }
+// 清除RX中断信号
+void RX_DR_clear()
+{
+	CE = 0;
+	REG_write(0x07, 0x40);
+	CE = 1;
+}
 
-void TX_address(u8 DATA_IN[])
-{
-	CSN = 0;
-	SPI(0x20 + 0x10);
-	SPI(DATA_IN[0]);
-	SPI(DATA_IN[1]);
-	SPI(DATA_IN[2]);
-	SPI(DATA_IN[3]);
-	SPI(DATA_IN[4]);
-	CSN = 1;
-}
-void RX_address(u8 DATA_IN[])
-{
-	CSN = 0;
-	SPI(0x20 + 0x0a);
-	SPI(DATA_IN[0]);
-	SPI(DATA_IN[1]);
-	SPI(DATA_IN[2]);
-	SPI(DATA_IN[3]);
-	SPI(DATA_IN[4]);
-	CSN = 1;
-}
 void RX_mode()
 {
 	CE = 0;
 	REG_write(0x00, 0x3b); // RX_DR,CRC,8bit,Power on,RX
-	CE = 1;				   // 0 011 1011
+	CE = 1;				   // 0011 1011
 }
-
 void TX_mode()
 {
 	CE = 0;
-	REG_write(0x00, 0x0a);
+	REG_write(0x00, 0x0a); // 0000 1010
 	CE = 1;
 }
-
-void NRF_power(u8 P) // 发射功率设置 250k
-{
-	CE = 0;
-	if (P == 3)
-		REG_write(0x06, 0x27); // 0db 修正之前注释错误
-	else if (P == 2)
-		REG_write(0x06, 0x25); //-6db
-	else if (P == 1)
-		REG_write(0x06, 0x23); //-12db
-	else if (P == 0)
-		REG_write(0x06, 0x21); //-18db
-	CE = 1;
-}
-
-void NRF_size(u8 l)
-{
-	CE = 0;
-	REG_write(0x11, l);
-	CE = 1;
-}
-
+// RF_CH射频频道
 void NRF_channel(u8 c)
 {
 	CE = 0;
 	REG_write(0x05, c);
 	CE = 1;
 }
+// 发射功率设置 250kbps
+void NRF_power(u8 P)
+{
+	CE = 0;
+	if (P == 3)				   // 0010 0xx1 250kbps
+		REG_write(0x06, 0x27); // 0db
+	else if (P == 2)
+		REG_write(0x06, 0x25); //-6db
+	else if (P == 1)
+		REG_write(0x06, 0x23); //-12db
+	else if (P == 0)
+		REG_write(0x06, 0x21); //-18db
+	/*switch (P)
+	{
+	case 3:
+		REG_write(0x06, 0x27);
+		break;
+	case 2:
+		REG_write(0x06, 0x25);
+		break;
+	case 1:
+		REG_write(0x06, 0x23);
+		break;
+	case 0:
+		REG_write(0x06, 0x21);
+		break;
+	}*/
+	CE = 1;
+}
 
 void NRF_init()
 {
-	CE = 0;
-	SCK = 0;
-	REG_write(0x01, 0x00); // 禁止 自动应答
+	// REG_write(0x01, 0x00); // 禁止 自动应答
+	// REG_write(0x04, 0x00); // 禁止 自动重发
 	REG_write(0x02, 0x01); // 允许 P0信道
-	REG_write(0x04, 0x00); // 禁止 自动重发
-	RX_mode();			   //	 REG_write(0x1d,0x01);
-	NRF_channel(66);
-	NRF_power(TX_power);
-	NRF_size(11);
+	REG_write(0x11, 11);   // RX_PW_P0接收数据宽度
+
 	RX_address(address);
 	TX_address(address);
+	NRF_channel(hopping[0]);
+	NRF_power(TX_power);
+	RX_mode(); //	 REG_write(0x1d,0x01);
 }
 
-void NRF_test() // 无线模块终极测试
+u8 NRF_test() // 无线模块终极测试
 {
-	u8 reset_err = 0;
+	u8 NRF_error = 0;
 	SCK = 0;
-	CE = 0;	 // HIGH使能
-	CSN = 0; // LOW片选
+	CE = 0; // HIGH使能
 
-	if (SPI(0x20) != 0x0e) // 写 Config寄存器
-	{					   // 返回Status寄存器值(0x0e)
-		reset_err = 1;
-	}
-	SPI(0x0a); // 00001010 上电/TX
-	CSN = 1;
+	REG_write(0x00, 0x0a); // 写 Config寄存器
+						   // 00001010 上电/TX
 
-	CSN = 0;
-	SPI(0x00);			   // 读
+	CSN = 0;			   // LOW片选
+	if (SPI(0x00) != 0x0e) // 读
+		NRF_error |= 0x01; // 返回Status寄存器值(0x0e)
+						   // MISO/(CSN/CLK) bad(1)
 	if (SPI(0x00) != 0x0a) // 8位Config寄存器值
-	{
-		NRF_error |= 0x02;
-	} // MOSI bad(2)
+		NRF_error |= 0x02; // MOSI bad(2)
 	CSN = 1;
 
 	REG_write(0x01, 0x00); // EN_AA自动应答
 	REG_write(0x04, 0x00); // RETR自动重发
 	REG_write(0x11, 1);	   // RX_PW_<N>接收数据宽度
 
-	FIFO_write(tx, 1); // 发送数据测试
 	CE = 1;
+	FIFO_write(tx, 1); // 发送数据测试
 	delay_ms(2);
+	CE = 0;
 
 	CSN = 0;
-	if (SPI(0x00) != 0x2e) // TX_FIFO中断(已发送)
-	{
-		NRF_error |= 0x04;
-	} // CE bad(3)
+	if (SPI(0xff) != 0x2e) // TX_FIFO中断(已发送)
+		NRF_error |= 0x04; // CE bad(3)
 	CSN = 1;
 
 	if (IRQ)			   // LOW中断输出
-		NRF_error |= 0x18; // IRQ bad(45)
-	else
-	{
-		if (NRF_error & 0x04 == 0)
-			NRF_error |= 0x10; // MISO bad(5)
-	}
-	CE = 1; //?
-
-	if (reset_err && NRF_error > 1)
-		NRF_error |= 0x01; // CSN,CLK bad(1)
+		NRF_error |= 0x08; // IRQ bad(4)
 
 	REG_write(0x07, 0x20); // 清除TX中断信号
+	return NRF_error;
 }
 
-void receiver_connect()
+void NRF_connect()
 {
 	u8 t;
 	NRF_power(0);
@@ -546,9 +526,8 @@ void receiver_connect()
 	while (IRQ)
 		;
 	FIFO_read(rx, 11); // 读取接收数据
-	CE = 0;
-	REG_write(0x07, 0x40); // 清除无线模块中断信号
-	CE = 1;
+	RX_DR_clear();
+
 	if (rx[0] == 0xa0)
 	{
 		hopping[0] = rx[1];
@@ -561,58 +540,77 @@ void receiver_connect()
 		address[2] = rx[8];
 		address[3] = rx[9];
 		address[4] = rx[10];
-	}
-
+	} // 接收数据错误情况处理(无)
 	tx[0] = 'O', tx[1] = 'K';
-	connecting = 1;
-	while (connecting)
+	while (IRQ)
 	{
-		TX_mode();
 		NRF_channel(33);
 		TX_address(address_0);
 		RX_address(address_0);
+		TX_mode();
 		FIFO_write(tx, 11);
 		Delay1ms();
 
-		RX_mode();
 		NRF_channel(hopping[0]);
 		TX_address(address);
 		RX_address(address);
-		while (1)
+		RX_mode();
+
+		t = 100;
+		while (t && IRQ)
 		{
 			Delay1ms();
-			if (IRQ == 0)
-			{
-				FIFO_read(rx, 11); // 读取接收数据
-				CE = 0;
-				REG_write(0x07, 0x40); // 清除无线模块中断信号
-				CE = 1;
-				connecting = 0;
-				break;
-			}
-			t++;
-			if (t > 100)
-			{
-				t = 0;
-				break;
-			}
+			t--;
 		}
 	}
+	FIFO_read(rx, 11); // 读取接收数据
+	RX_DR_clear();
+
 	DATA_save();
-	RX_address(address);
-	TX_address(address);
-	NRF_power(3);
+	NRF_power(TX_power);
 }
 
 /**************************************************************************/
 
-void data_check(int x, int max, int min)
+void data_check(u16 x, u16 max, u16 min)
 {
 
 	if (x > max)
 		x = max;
 	if (x < min)
 		x = min;
+}
+
+/*************************************************************/
+// 串口通信
+
+void UartInit(void) // 100kbps@12.000MHz
+{
+	SCON = 0xD0; // 9位数据,可变波特率/允许RxD
+				 // bps=溢出率/4
+	AUXR |= 0x05; // T2为Serial_1波特率发生器
+				  // T2时钟为1T
+	T2L = 0xE2;	  // 设定定时初值
+	T2H = 0xFF;	  // 溢出率=sysCLK/30
+}
+
+void Sbus_switch()
+{
+	if (SBUS)
+	{
+		UartInit();
+
+		CMOD = 0x01;		  // PCA时钟12T 允许中断 /代替T2
+		CL = 0x48, CH = 0xf4; // 3ms
+		IE2 = 0;
+	}
+	else
+	{
+		AUXR &= 0xFB;			// T2时钟12T
+		T2L = 0x48, T2H = 0xf4; // 3ms
+		IE2 = 0x04;				// 允许T2中断
+		CMOD = 0;
+	}
 }
 
 void Get_Sbus_data()
@@ -681,10 +679,10 @@ void Get_Sbus_data()
 	Sbus_tx[24] = 0; // End
 }
 
-void Cycle()
+void Cycle() // 3ms ?
 {
 	timer1++;
-	if (timer1 > 333) // 每秒统计接收到的有效信号，小于20个点亮LED示警，表示信号微弱
+	if (timer1 > 333) // 每秒统计接收到的有效信号，小于20个?点亮LED示警，表示信号微弱
 	{
 		timer1 = 333;
 		rx_num = 0;
@@ -720,13 +718,12 @@ void Cycle()
 		timer4++;
 		if (timer4 > 333)
 		{
-			timer4 = 0;
 			Data_change = 0;
 			DATA_save();
 		}
 	}
 
-	if (Light_LED == 1)
+	if (Light_LED == 1) //?
 	{
 		LED = 0;
 		timer5++;
@@ -742,24 +739,8 @@ void Cycle()
 		LED = 1;
 
 	m++; // 两个标志位循环跳频
-	if (jump_1 == 0)
-	{
-		if (m > 7)
-			lose = 0, jump_1 = 1, jump_2 = 0; // 未收到信号，开始第一跳
-	}
-	else
-	{
-		if (jump_2 == 0)
-		{
-			if (m > 14)
-				lose = 0, jump_2 = 1; // 第一跳之后仍无信号，开始第二跳
-		}
-		else
-		{
-			if (m > 22)
-				m = 0, lose = 0, jump_1 = 0; // 第二跳之后仍无信号，复位重新跳。
-		}
-	}
+	if (m > 7)
+		m = 0, lose = 0; // 跳频
 
 	t_adc++;
 	if (t_adc == 1)
@@ -769,8 +750,8 @@ void Cycle()
 
 		last_adc1 = (adc1 + last_adc1 * 9 / 10);
 
-		P1ASF = 0x02;
-		ADC_CONTR = 0x89;
+		P1ASF = 0x02;	  // P1.1
+		ADC_CONTR = 0x89; // P1.1/启动转化/清除标志
 	}
 	else if (t_adc == 2)
 	{
@@ -778,28 +759,15 @@ void Cycle()
 		adc2 = ADC_RES;
 		adc2 <<= 2, adc2 += ADC_RESL;
 
-		last_adc2 = (adc2 + last_adc2 * 9 / 10);
+		last_adc2 = (adc2 + last_adc2 * 9 / 10); // 0.1权重10倍数据?
 
-		P1ASF = 0x00;
-		ADC_CONTR = 0x88;
+		P1ASF = 0x00;	  // 内部参考电压BGV
+		ADC_CONTR = 0x88; // 启动转化
 	}
-}
-
-/*************************************************************/
-// 串口通信
-
-void UartInit(void) // 100000bps@12.000MHz
-{
-	SCON = 0xD0;  // 9位数据,可变波特率
-	AUXR |= 0x01; // 串口1选择定时器2为波特率发生器
-	AUXR |= 0x04; // 定时器2时钟为Fosc,即1T
-	T2L = 0xE2;	  // 设定定时初值
-	T2H = 0xFF;	  // 设定定时初值
 }
 
 void LED_flash(u8 t)
 {
-
 	while (t)
 	{
 		LED = 0;
@@ -812,9 +780,8 @@ void LED_flash(u8 t)
 
 void initial()
 {
-
-	CH5 = 0;
 	CH6 = 1; // 如果CH5与CH6被短接，重新对码
+	CH5 = 0;
 	Delay1ms();
 	if (CH6 == 0) // 修正通道6插上舵机不能用
 	{
@@ -827,18 +794,15 @@ void initial()
 	CH5 = 0;
 	CH6 = 0;
 
-	P3M0 = 0xcf; //
+	P3M0 = 0xcf;
 	P1M1 = 0x02; // 将通道输出IO口配置为推挽模式，保证正常驱动电调与舵机
 	// 00000010
 	// 11001111
-	// 12873456 CH
+	// 12873456 CH ?
 
-	while (1)
+	while (~EEPROM_test(2))
 	{
-		if (EEPROM_test(2))
-			break;
-		else
-			delay_ms(100);
+		delay_ms(100);
 	}
 
 	DATA_read();
@@ -851,20 +815,13 @@ void initial()
 	data_check(out_control_data[6], 1023, 0);
 	data_check(out_control_data[7], 1023, 0);
 
-	NRF_test();
-	if (NRF_error) // 模块错误闪灯
-	{
-		LED_flash(10);
-	}
-
+	if (NRF_test())
+		LED_flash(10); // 模块错误闪灯
+	// LED_flash(NRF_test());
 	NRF_init();
 
 	if (restar)
-		first = 1;
-	if (first)
-	{
-		receiver_connect();
-	}
+		NRF_connect();
 }
 
 main()
@@ -891,37 +848,26 @@ main()
 	initial();
 	LED = 1; // 点亮指示灯再关闭，表示单片机正常工作
 
-	ADC_CONTR = 0x80; // ADC上电
+	ADC_CONTR = 0x80; // ADC上电/540/次
 
-	P_SW1 = 0x10; // PWM引脚切换到P3口
-	PCA_PWM2 = 0x03;
-	PCA_PWM1 = 0x03;
+	P_SW1 = 0x10;	 // PCA(PWM)切换到P3(.5/6/7)/Serial_1切换到P3(.0_Rx/1_Tx)
+	PCA_PWM2 = 0x03; // PWM寄存器
+	PCA_PWM1 = 0x03; // 8位PWM/始终低电平
 	if (CH1_PWM)
-		CCAPM2 = 0x42;
+		CCAPM2 = 0x42; // PWM模式(PCA模块)使能 (默认12T)
 	if (CH2_PWM)
 		CCAPM1 = 0x42;
 
-	IP = 0x02; // T0高优先
+	IP = 0x02; // T0高优先(定时器0)
 	IE = 0x82; // 允许T0中断
 
-	if (SBUS)
-	{
-		UartInit();
-		CMOD = 0x01; // 允许PCA中断
-		IE2 = 0;
-		CH5 = 1;
-	}
-	else
-	{
-		T2L = 0x47, T2H = 0xf4; // T2 3ms
-		IE2 = 0x04;				// 允许T2中断
-		CMOD = 0;
-	}
+	Sbus_switch();
+	// CH5 = 1; ?
 
-	TMOD = 0x00; // 定时器模式0
+	// TMOD = 0x00; // 定时器模式0
 
-	AUXR |= 0x10; // 打开定时器2
-	CCON = 0x40;  // 打开PCA定时器
+	AUXR |= 0x10; // 打开T2定时器
+	CCON = 0x40;  // 打开PCA计数器
 
 	/*
 	while(1)
@@ -930,11 +876,9 @@ main()
 		delay_ms(10);
 	}*/
 
-	NRF_channel(hopping[0]);
-
 	while (IRQ)
 		;
-	TR0 = 1;
+	TR0 = 1; // 打开T0定时器 时钟12T
 	lose = 1;
 
 	while (1)
@@ -943,24 +887,22 @@ main()
 			;
 		if (lose)
 		{
-			jump_1 = 0;
-			jump_2 = 0;
 			hopping_count = 0; // 收到有效信号后刷新跳频器
-			receive++;
+			jump_mode = 0;
+			// Light_LED = 0;
 			timer1 = 0;
 			timer3 = 0;
 			m = 0;
-			if (Light_LED)
+			receive++;
+			if (Light_LED) //?
 				Light_LED = 0;
 
 			FIFO_read(rx, 11); // 读取接收数据
-			CE = 0;
-			REG_write(0x07, 0x40); // 清除无线模块中断信号
-			CE = 1;
+			RX_DR_clear();
 
 			TX_mode();
 			tx[0] = rx_num;
-			voltage_bec = 1299210 / last_adc1;
+			voltage_bec = 1299210 / last_adc1; // BGV反推Vcc
 			tx[1] = voltage_bec >> 8;
 			tx[2] = voltage_bec;
 			voltage_total = (long)last_adc2 * voltage_bec * 3 / 10240;
@@ -972,125 +914,39 @@ main()
 
 			RX_mode();
 
-			if (jump_mode)
-			{
-				jump_mode = 0;
-				hopping_turn = random[hopping_num];
-			}
-			hopping_turn++;
-			if (hopping_turn > 4)
-				hopping_turn = 0;
+			hopping_turn = (hopping_turn + 1) % 5;
 			NRF_channel(hopping[hopping_turn]);
 
-			if (rx[0] == 0xa2)
+			if (rx[0] == 0xa2) // SET
 			{
 				Light_LED = 1;
+				PPM_OUT = (rx[1] & 0x80) ? 1 : 0; // Mode
+				SBUS = (rx[1] & 0x40) ? 1 : 0;
 
-				if (rx[1] & 0x80)
-				{
-					PPM_OUT = 1;
-				}
-				else
-				{
-					PPM_OUT = 0;
-				}
+				Sbus_switch();
 
-				if (rx[1] & 0x40)
-				{
-					SBUS = 1;
-				}
-				else
-				{
-					SBUS = 0;
-				}
+				CH1_PWM = (rx[1] & 0x08) ? 1 : 0; // PWM
+				CCAPM2 = (rx[1] & 0x08) ? 0x42 : 0;
+				CH2_PWM = (rx[1] & 0x04) ? 1 : 0;
+				CCAPM1 = (rx[1] & 0x04) ? 0x42 : 0;
+				CH7_PWM = (rx[1] & 0x02) ? 1 : 0;
+				CCAPM0 = (rx[1] & 0x02) ? 0x42 : 0;
 
-				if (SBUS)
-				{
-					UartInit();
-					CMOD = 0x01; // 允许PCA中断
-					IE2 = 0;
-				}
-				else
-				{
-					T2L = 0x47, T2H = 0xf4; // T2 3ms
-					AUXR &= 0xFB;			// 12T
-					IE2 = 0x04;				// 允许T2中断
-					CMOD = 0;
-				}
-
-				if (rx[1] & 0x08)
-				{
-					CH1_PWM = 1;
-					CCAPM2 = 0x42;
-				}
-				else
-				{
-					CH1_PWM = 0;
-					CCAPM2 = 0;
-				}
-
-				if (rx[1] & 0x04)
-				{
-					CH2_PWM = 1;
-					CCAPM1 = 0x42;
-				}
-				else
-				{
-					CH2_PWM = 0;
-					CCAPM1 = 0;
-				}
-
-				if (rx[1] & 0x02)
-				{
-					CH7_PWM = 1;
-					CCAPM0 = 0x42;
-				}
-				else
-				{
-					CH7_PWM = 0;
-					CCAPM0 = 0;
-				}
-
-				if (rx[2] & 0x80)
-					CH1_SW = 1;
-				else
-					CH1_SW = 0;
-				if (rx[2] & 0x40)
-					CH2_SW = 1;
-				else
-					CH2_SW = 0;
-				if (rx[2] & 0x20)
-					CH3_SW = 1;
-				else
-					CH3_SW = 0;
-				if (rx[2] & 0x10)
-					CH4_SW = 1;
-				else
-					CH4_SW = 0;
-				if (rx[2] & 0x08)
-					CH5_SW = 1;
-				else
-					CH5_SW = 0;
-				if (rx[2] & 0x04)
-					CH6_SW = 1;
-				else
-					CH6_SW = 0;
-				if (rx[2] & 0x02)
-					CH7_SW = 1;
-				else
-					CH7_SW = 0;
-				if (rx[2] & 0x01)
-					CH8_SW = 1;
-				else
-					CH8_SW = 0;
+				CH1_SW = (rx[2] & 0x80) ? 1 : 0; // SW
+				CH2_SW = (rx[2] & 0x40) ? 1 : 0;
+				CH3_SW = (rx[2] & 0x20) ? 1 : 0;
+				CH4_SW = (rx[2] & 0x10) ? 1 : 0;
+				CH5_SW = (rx[2] & 0x08) ? 1 : 0;
+				CH6_SW = (rx[2] & 0x04) ? 1 : 0;
+				CH7_SW = (rx[2] & 0x02) ? 1 : 0;
+				CH8_SW = (rx[2] & 0x01) ? 1 : 0;
 
 				Data_change = 1;
 				timer4 = 0;
 			}
-			else if (rx[0] == 0xa0)
+			else if (rx[0] == 0xa0) // 默认值
 			{
 				Light_LED = 1;
-				LED = 0;
 
 				buff[0] = rx[1];
 				buff[0] <<= 2;
@@ -1139,7 +995,7 @@ main()
 				Data_change = 1;
 				timer4 = 0;
 			}
-			else if (rx[0] == 0xa1)
+			else if (rx[0] == 0xa1) // 值
 			{
 				buff[0] = rx[1];
 				buff[0] <<= 2;
@@ -1190,26 +1046,18 @@ main()
 		}
 		else
 		{
-			hopping_count++;
-			if (hopping_count > 5)
-				jump_mode = 1;
-
-			if (jump_mode)
+			if (~jump_mode)
 			{
-				hopping_num++;
-				if (hopping_num > 99)
-					hopping_num = 0;
-				NRF_channel(hopping[random[hopping_num]]);
-				lose = 1;
+				(hopping_count >= 4) ? (jump_mode = 1) : hopping_count++;
+				(hopping_turn >= 4) ? (hopping_turn = 0) : hopping_turn++; // 循环跳频
 			}
 			else
 			{
-				hopping_turn++;
-				if (hopping_turn > 4)
-					hopping_turn = 0;
-				NRF_channel(hopping[hopping_turn]);
-				lose = 1;
+				(hopping_num >= 99) ? (hopping_num = 0) : hopping_num++;
+				hopping_turn = random[hopping_num]; // 随机跳频
 			}
+			NRF_channel(hopping[hopping_turn]);
+			lose = 1;
 		}
 	}
 }
@@ -1219,14 +1067,14 @@ void ET0_isr() interrupt 1 // 定时器0用作信号输出
 	u16 temp;
 	if (PPM_OUT) // 输出8通道PPM，PPM信号总周期20ms，
 	{
-		// 每通道固定0.4ms低电平开始，0.6到1.6ms高电平结束
+		// 每通道固定0.4ms高电平开始，0.6到1.6ms低电平结束
 		t_PPMout++;
 		switch (t_PPMout)
 		{
 		case 1:
 			CH1 = 1;
-			TL0 = 0x70, TH0 = 0xfe;
-			temp = 64935 - CH_data[0];
+			TL0 = 0x70, TH0 = 0xfe;	   // 0.4ms(400/sysCLK/12)
+			temp = 64935 - CH_data[0]; // 10bit
 			T_l = temp;
 			T_h = temp >> 8;
 			break;
@@ -1366,84 +1214,50 @@ void ET0_isr() interrupt 1 // 定时器0用作信号输出
 		t_output++;
 		switch (t_output)
 		{
-
 		case 1:
-			if (CH1_PWM) // 输出PWM
+			if (CH1_PWM) // PWM输出 0.256ms ~3.9KHz
 			{
-				if (CH_data[0] < 100)
-				{
-					PCA_PWM2 = 0x03;
-				}
-				else
-				{
-					PCA_PWM2 = 0x00;
-				}
-				CCAP2H = 255 - CH_data[0] / 4;
+				PCA_PWM2 = (CH_data[0] < 100) ? 0x03 : 0x00; // 死区100
+				CCAP2H = ~(CH_data[0] >> 2);				 // 9.8%~100%
+															 // CCAP2L
 			}
-			else
-			{
-				if (CH1_SW) // 输出电平信号
-				{
-					if (CH_data[0] < 500)
-						CH1 = 0;
-					else
-						CH1 = 1;
-				}
-				else
-					CH1 = 1; // 输出舵量
-			}
+			else if (CH1_SW) // 输出电平信号
+				CH1 = (CH_data[0] < 500) ? 0 : 1;
+			else // 输出舵量
+				CH1 = 1;
 
-			temp2 = 128600 - temp1;
-			TL0 = temp2, TH0 = temp2 >> 8;
+			temp2 = 128600 - temp1;		   // 2472us*8/周期
+			TL0 = temp2, TH0 = temp2 >> 8; // 280~1661/脉宽
 			break;
 
 		case 2:
-			if (CH1_PWM == 0)
-			{
-				if (CH1_SW == 0)
-					CH1 = 0;
-			}
+			if (!CH1_PWM && !CH1_SW) //!&&
+				CH1 = 0;
 
-			temp1 = 64725 - CH_data[1] * 27 / 20;
+			temp1 = 64725 - CH_data[1] * 27 / 20; // 0~1382/值
 			TL0 = temp1, TH0 = temp1 >> 8;
 			break;
 
 		case 3:
 			if (CH2_PWM)
 			{
-				if (CH_data[1] < 100)
-				{
-					PCA_PWM1 = 0x03;
-				}
-				else
-				{
-					PCA_PWM1 = 0x00;
-				}
-				CCAP1H = 255 - CH_data[1] / 4;
+				PCA_PWM1 = (CH_data[1] < 100) ? 0x03 : 0x00;
+				CCAP1H = ~(CH_data[1] >> 2);
+			}
+			else if (CH2_SW)
+			{
+				CH2 = (CH_data[1] < 500) ? 0 : 1;
 			}
 			else
-			{
-				if (CH2_SW)
-				{
-					if (CH_data[1] < 500)
-						CH2 = 0;
-					else
-						CH2 = 1;
-				}
-				else
-					CH2 = 1;
-			}
+				CH2 = 1;
 
 			temp2 = 128600 - temp1;
 			TL0 = temp2, TH0 = temp2 >> 8;
 			break;
 
 		case 4:
-			if (CH2_PWM == 0)
-			{
-				if (CH2_SW == 0)
-					CH2 = 0;
-			}
+			if (!CH2_PWM && !CH2_SW)
+				CH2 = 0;
 
 			temp1 = 64725 - CH_data[2] * 27 / 20;
 			TL0 = temp1, TH0 = temp1 >> 8;
@@ -1451,12 +1265,7 @@ void ET0_isr() interrupt 1 // 定时器0用作信号输出
 
 		case 5:
 			if (CH3_SW)
-			{
-				if (CH_data[2] < 500)
-					CH3 = 0;
-				else
-					CH3 = 1;
-			}
+				CH3 = (CH_data[2] < 500) ? 0 : 1;
 			else
 				CH3 = 1;
 
@@ -1465,7 +1274,7 @@ void ET0_isr() interrupt 1 // 定时器0用作信号输出
 			break;
 
 		case 6:
-			if (CH3_SW == 0)
+			if (!CH3_SW)
 				CH3 = 0;
 
 			temp1 = 64725 - CH_data[3] * 27 / 20;
@@ -1474,12 +1283,7 @@ void ET0_isr() interrupt 1 // 定时器0用作信号输出
 
 		case 7:
 			if (CH4_SW)
-			{
-				if (CH_data[3] < 500)
-					CH4 = 0;
-				else
-					CH4 = 1;
-			}
+				CH4 = (CH_data[3] < 500) ? 0 : 1;
 			else
 				CH4 = 1;
 
@@ -1488,7 +1292,7 @@ void ET0_isr() interrupt 1 // 定时器0用作信号输出
 			break;
 
 		case 8:
-			if (CH4_SW == 0)
+			if (!CH4_SW)
 				CH4 = 0;
 
 			temp1 = 64725 - CH_data[4] * 27 / 20;
@@ -1497,12 +1301,7 @@ void ET0_isr() interrupt 1 // 定时器0用作信号输出
 
 		case 9:
 			if (CH5_SW)
-			{
-				if (CH_data[4] < 500)
-					CH5 = 0;
-				else
-					CH5 = 1;
-			}
+				CH5 = (CH_data[4] < 500) ? 0 : 1;
 			else
 				CH5 = 1;
 
@@ -1511,7 +1310,7 @@ void ET0_isr() interrupt 1 // 定时器0用作信号输出
 			break;
 
 		case 10:
-			if (CH5_SW == 0)
+			if (!CH5_SW)
 				CH5 = 0;
 
 			temp1 = 64725 - CH_data[5] * 27 / 20;
@@ -1520,12 +1319,7 @@ void ET0_isr() interrupt 1 // 定时器0用作信号输出
 
 		case 11:
 			if (CH6_SW)
-			{
-				if (CH_data[5] < 500)
-					CH6 = 0;
-				else
-					CH6 = 1;
-			}
+				CH6 = (CH_data[5] < 500) ? 0 : 1;
 			else
 				CH6 = 1;
 
@@ -1534,7 +1328,7 @@ void ET0_isr() interrupt 1 // 定时器0用作信号输出
 			break;
 
 		case 12:
-			if (CH6_SW == 0)
+			if (!CH6_SW)
 				CH6 = 0;
 
 			temp1 = 64725 - CH_data[6] * 27 / 20;
@@ -1543,12 +1337,7 @@ void ET0_isr() interrupt 1 // 定时器0用作信号输出
 
 		case 13:
 			if (CH7_SW)
-			{
-				if (CH_data[6] < 500)
-					CH7 = 0;
-				else
-					CH7 = 1;
-			}
+				CH7 = (CH_data[6] < 500) ? 0 : 1;
 			else
 				CH7 = 1;
 
@@ -1557,7 +1346,7 @@ void ET0_isr() interrupt 1 // 定时器0用作信号输出
 			break;
 
 		case 14:
-			if (CH7_SW == 0)
+			if (!CH7_SW)
 				CH7 = 0;
 
 			temp1 = 64725 - CH_data[7] * 27 / 20;
@@ -1566,12 +1355,7 @@ void ET0_isr() interrupt 1 // 定时器0用作信号输出
 
 		case 15:
 			if (CH8_SW)
-			{
-				if (CH_data[7] < 500)
-					CH8 = 0;
-				else
-					CH8 = 1;
-			}
+				CH8 = (CH_data[7] < 500) ? 0 : 1;
 			else
 				CH8 = 1;
 
@@ -1580,7 +1364,7 @@ void ET0_isr() interrupt 1 // 定时器0用作信号输出
 			break;
 
 		case 16:
-			if (CH8_SW == 0)
+			if (!CH8_SW)
 				CH8 = 0;
 
 			temp1 = 64725 - CH_data[0] * 27 / 20;
@@ -1594,14 +1378,14 @@ void ET0_isr() interrupt 1 // 定时器0用作信号输出
 void PCA_isr() interrupt 7
 {
 	CL = 0x48, CH = 0xf4; // 3ms
-	CCON = 0x40;
+	CCON = 0x40;		  // 清除中断
 
 	Cycle();
 
 	// CH4=!CH4;
 }
 
-void et2() interrupt 12 // 跳频定时器 3ms
+void et2() interrupt 12 // 跳频定时器T2 3ms
 {
 
 	Cycle();

@@ -86,8 +86,8 @@ main()
 	IE = 0x80;
 	IE2 = 0x04;	 // 允许T2中断
 	T2L = 0xF6;	 // 开启软件PWM
-	T2H = 0xFF;	 // 4us 250KHz
-	AUXR = 0x10; // 使能T2
+	T2H = 0xFF;	 // 10us 100KHz
+	AUXR = 0x10; // 使能T2 12T
 
 	mix_en = IN_MIX; // 混控模式引脚
 
@@ -105,8 +105,8 @@ main()
 			{
 				timer1 = 0;
 
-				if (pulse < 105)
-					pulse = 105;
+				if (pulse < 105) // 1.05~1.95ms脉宽
+					pulse = 105; // 舵量限幅 1050~1950
 				if (pulse > 195)
 					pulse = 195;
 
@@ -131,7 +131,7 @@ main()
 				if (pulse < 105)
 					pulse = 105;
 				if (pulse > 195)
-					pulse = 195; // 舵量限幅 1050~1950
+					pulse = 195;
 
 				if (lose_B)
 					lose_B--; // 丢信号重连保护
@@ -179,10 +179,10 @@ main()
 	}
 }
 
-void T2_isr() interrupt 12 // 软件PWM 1Khz
+void T2_isr() interrupt 12
 {
 
-	if (IN1) // 通道1脉宽检测
+	if (IN1) // 通道1脉宽检测 /非占空比
 	{
 		IN1_last = 1;
 		IN1_H_time++;
@@ -190,7 +190,7 @@ void T2_isr() interrupt 12 // 软件PWM 1Khz
 	else
 	{
 		if (IN1_last)
-			get_pulse1 = 1;
+			get_pulse1 = 1; // 下降沿触发
 		IN1_last = 0;
 	}
 
@@ -206,7 +206,7 @@ void T2_isr() interrupt 12 // 软件PWM 1Khz
 		IN2_last = 0;
 	}
 
-	PWM_count++;
+	PWM_count++;		  // 软件PWM 1Khz
 	if (PWM_count == 100) // 100级分辨率
 	{
 		PWM_count = 0;

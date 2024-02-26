@@ -1,4 +1,3 @@
-".\Objects\STARTUP.obj",
 ".\Objects\萝丽三代6通接收机A10.5源码.obj" 
 TO ".\Objects\Loli" 
 PRINT(".\Listings\Loli.m51") RAMSIZE(256) 

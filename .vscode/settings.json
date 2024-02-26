@@ -3,6 +3,8 @@
         "intrins.h": "c",
         "INTRINS.H": "cpp",
         "reg51.h": "c",
-        "REG51.H": "cpp"
+        "REG51.H": "cpp",
+        "loli_3.h": "c",
+        "408as_test": "c"
     }
 }
