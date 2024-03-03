@@ -76,6 +76,7 @@ bit Data_change;
 u8 xdata TEMP_DATA[50];
 
 // 无线通信
+u8 NRF_error;
 u8 rx[11]; // 接收的11字节数据
 u8 tx[11];
 u8 m;
@@ -137,10 +138,21 @@ void Delay1ms() //@12.000MHz
 	} while (--i);
 }
 
-void delay_ms(u8 i)
+void delay_ms(u16 i)
 {
-	while (i--)
+	while (i)
+	{
 		Delay1ms();
+		i--;
+	}
+}
+
+void LED_flash(u16 t)
+{
+	LED = 1;
+	delay_ms(t);
+	LED = 0;
+	delay_ms(t);
 }
 
 /**************************************************************************/
@@ -478,9 +490,9 @@ void NRF_init()
 	RX_mode(); //	 REG_write(0x1d,0x01);
 }
 
-u8 NRF_test() // 无线模块终极测试
+void NRF_test() // 无线模块终极测试
 {
-	u8 NRF_error = 0;
+	// u8 NRF_error = 0;
 	SCK = 0;
 	CE = 0; // HIGH使能
 
@@ -489,10 +501,10 @@ u8 NRF_test() // 无线模块终极测试
 
 	CSN = 0;			   // LOW片选
 	if (SPI(0x00) != 0x0e) // 读
-		NRF_error |= 0x01; // 返回Status寄存器值(0x0e)
+		NRF_error = 0x02;  // 返回Status寄存器值(0x0e)
 						   // MISO/(CSN/CLK) bad(1)
 	if (SPI(0x00) != 0x0a) // 8位Config寄存器值
-		NRF_error |= 0x02; // MOSI bad(2)
+		NRF_error++;	   // MOSI bad(2)
 	CSN = 1;
 
 	REG_write(0x01, 0x00); // EN_AA自动应答
@@ -506,14 +518,14 @@ u8 NRF_test() // 无线模块终极测试
 
 	CSN = 0;
 	if (SPI(0xff) != 0x2e) // TX_FIFO中断(已发送)
-		NRF_error |= 0x04; // CE bad(3)
+		NRF_error++;	   // CE bad(3)
 	CSN = 1;
 
-	if (IRQ)			   // LOW中断输出
-		NRF_error |= 0x08; // IRQ bad(4)
+	if (IRQ)		 // LOW中断输出
+		NRF_error++; // IRQ bad(4)
 
 	REG_write(0x07, 0x20); // 清除TX中断信号
-	return NRF_error;
+						   // return NRF_error;
 }
 
 void NRF_connect()
@@ -524,7 +536,7 @@ void NRF_connect()
 	TX_address(address_0);
 	RX_address(address_0);
 	while (IRQ)
-		;
+		LED_flash(150);
 	FIFO_read(rx, 11); // 读取接收数据
 	RX_DR_clear();
 
@@ -556,10 +568,11 @@ void NRF_connect()
 		RX_address(address);
 		RX_mode();
 
-		t = 100;
+		t = 5;
 		while (t && IRQ)
 		{
-			Delay1ms();
+			LED_flash(50);
+			// Delay1ms();
 			t--;
 		}
 	}
@@ -766,18 +779,6 @@ void Cycle() // 3ms ?
 	}
 }
 
-void LED_flash(u8 t)
-{
-	while (t)
-	{
-		LED = 0;
-		delay_ms(50);
-		LED = 1;
-		delay_ms(50);
-		t--;
-	}
-}
-
 void initial()
 {
 	CH6 = 1; // 如果CH5与CH6被短接，重新对码
@@ -801,9 +802,7 @@ void initial()
 	// 12873456 CH ?
 
 	while (~EEPROM_test(2))
-	{
 		delay_ms(100);
-	}
 
 	DATA_read();
 	data_check(out_control_data[0], 1023, 0);
@@ -815,9 +814,23 @@ void initial()
 	data_check(out_control_data[6], 1023, 0);
 	data_check(out_control_data[7], 1023, 0);
 
-	if (NRF_test())
-		LED_flash(10); // 模块错误闪灯
-	// LED_flash(NRF_test());
+	// if (NRF_test())
+	// 	LED_flash(10); // 模块错误闪灯
+	// 				   // LED_flash(NRF_test());
+
+	NRF_test();
+	while (NRF_error)
+	{
+		u8 t = NRF_error;
+		delay_ms(500);
+		while (t)
+		{
+			LED_flash(300);
+			t--;
+		}
+		LED = 1;
+	}
+
 	NRF_init();
 
 	if (restar)

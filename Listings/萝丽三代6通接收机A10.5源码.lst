@@ -1,4 +1,4 @@
-C51 COMPILER V9.60.7.0   ________6________A10_5____                                        03/01/2024 21:42:33 PAGE 1   
+C51 COMPILER V9.60.7.0   ________6________A10_5____                                        03/03/2024 14:28:08 PAGE 1   
 
 
 C51 COMPILER V9.60.7.0, COMPILATION OF MODULE ________6________A10_5____
@@ -11,11 +11,11 @@ line level    source
 
 
 MODULE INFORMATION:   STATIC OVERLAYABLE
-   CODE SIZE        =   5293    ----
+   CODE SIZE        =   5324    ----
    CONSTANT SIZE    =    105    ----
    XDATA SIZE       =    150    ----
    PDATA SIZE       =   ----    ----
-   DATA SIZE        =     81      12
+   DATA SIZE        =     82      12
    IDATA SIZE       =      8    ----
    BIT SIZE         =     17    ----
 END OF MODULE INFORMATION.
