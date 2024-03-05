@@ -1,0 +1,176 @@
+BL51 BANKED LINKER/LOCATER V6.22.4.0                                                    03/05/2024  16:45:44  PAGE 1
+
+
+BL51 BANKED LINKER/LOCATER V6.22.4.0, INVOKED BY:
+C:\PROGRAM FILES\KEIL_V5\C51\BIN\BL51.EXE .\Objects\408AS_test.obj TO .\Objects\408AS_test PRINT (.\Listings\408AS_test.
+>> m51) RAMSIZE (256)
+
+
+MEMORY MODEL: SMALL
+
+
+INPUT MODULES INCLUDED:
+  .\Objects\408AS_test.obj (408AS_TEST)
+  C:\PROGRAM FILES\KEIL_V5\C51\LIB\C51S.LIB (?C_STARTUP)
+  C:\PROGRAM FILES\KEIL_V5\C51\LIB\C51S.LIB (?C?COPY)
+  C:\PROGRAM FILES\KEIL_V5\C51\LIB\C51S.LIB (?C?IMUL)
+  C:\PROGRAM FILES\KEIL_V5\C51\LIB\C51S.LIB (?C_INIT)
+
+
+LINK MAP OF MODULE:  .\Objects\408AS_test (408AS_TEST)
+
+
+            TYPE    BASE      LENGTH    RELOCATION   SEGMENT NAME
+            -----------------------------------------------------
+
+            * * * * * * *   D A T A   M E M O R Y   * * * * * * *
+            REG     0000H     0008H     ABSOLUTE     "REG BANK 0"
+            DATA    0008H     0036H     UNIT         ?DT?408AS_TEST
+            DATA    003EH     0010H     UNIT         _DATA_GROUP_
+            IDATA   004EH     0010H     UNIT         ?ID?408AS_TEST
+            IDATA   005EH     0001H     UNIT         ?STACK
+
+            * * * * * * *  X D A T A   M E M O R Y  * * * * * * *
+            XDATA   0000H     0010H     UNIT         ?XD?408AS_TEST
+
+            * * * * * * *   C O D E   M E M O R Y   * * * * * * *
+            CODE    0000H     0003H     ABSOLUTE     
+                    0003H     0008H                  *** GAP ***
+            CODE    000BH     0003H     ABSOLUTE     
+            CODE    000EH     011AH     UNIT         ?PR?ET0_ISR?408AS_TEST
+            CODE    0128H     0108H     UNIT         ?C?LIB_CODE
+            CODE    0230H     008CH     UNIT         ?C_C51STARTUP
+            CODE    02BCH     005CH     UNIT         ?C_INITSEG
+            CODE    0318H     0030H     UNIT         ?PR?MAIN?408AS_TEST
+            CODE    0348H     0010H     UNIT         ?CO?408AS_TEST
+
+
+
+OVERLAY MAP OF MODULE:   .\Objects\408AS_test (408AS_TEST)
+
+
+SEGMENT                          DATA_GROUP 
+  +--> CALLED SEGMENT          START    LENGTH
+----------------------------------------------
+?C_C51STARTUP                  -----    -----
+  +--> ?PR?MAIN?408AS_TEST
+  +--> ?C_INITSEG
+
+?PR?MAIN?408AS_TEST            003EH    0010H
+  +--> ?CO?408AS_TEST
+
+BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  03/05/2024  16:45:44  PAGE 2
+
+
+
+
+SYMBOL TABLE OF MODULE:  .\Objects\408AS_test (408AS_TEST)
+
+  VALUE           TYPE          NAME
+  ----------------------------------
+
+  -------         MODULE        408AS_TEST
+  C:0000H         SYMBOL        _ICE_DUMMY_
+  D:0092H         PUBLIC        P1M0
+  D:0090H         PUBLIC        P1
+  D:0008H         PUBLIC        CH_data
+  D:0018H         PUBLIC        t_output
+  D:00A8H         PUBLIC        IE
+  D:00B8H         PUBLIC        IP
+  C:0318H         PUBLIC        main
+  B:0090H.0       PUBLIC        CH1
+  B:0090H.1       PUBLIC        CH2
+  B:0090H.2       PUBLIC        CH3
+  B:0090H.3       PUBLIC        CH4
+  B:0090H.4       PUBLIC        CH5
+  B:0090H.5       PUBLIC        CH6
+  B:0090H.6       PUBLIC        CH7
+  C:0348H         SYMBOL        _?ix1000
+  B:0090H.7       PUBLIC        CH8
+  D:008CH         PUBLIC        TH0
+  D:008AH         PUBLIC        TL0
+  D:0019H         PUBLIC        Global
+  B:0088H.4       PUBLIC        TR0
+  D:0029H         PUBLIC        Timer_t
+  I:004EH         PUBLIC        Idata
+  D:002AH         PUBLIC        temp1
+  D:002CH         PUBLIC        temp2
+  X:0000H         PUBLIC        Xdata
+  C:000EH         PUBLIC        ET0_isr
+  D:002EH         PUBLIC        Data
+  -------         PROC          MAIN
+  -------         DO            
+  D:003EH         SYMBOL        mainData
+  -------         ENDDO         
+  C:0318H         LINE#         80
+  C:0318H         LINE#         81
+  C:0318H         LINE#         82
+  C:032BH         LINE#         83
+  C:032DH         LINE#         84
+  C:032FH         LINE#         85
+  C:0331H         LINE#         86
+  C:0333H         LINE#         87
+  C:0335H         LINE#         88
+  C:0337H         LINE#         89
+  C:0339H         LINE#         90
+  C:033BH         LINE#         93
+  C:033EH         LINE#         95
+  C:0341H         LINE#         96
+  C:0344H         LINE#         98
+  C:0346H         LINE#         99
+  -------         ENDPROC       MAIN
+BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  03/05/2024  16:45:44  PAGE 3
+
+
+  -------         PROC          ET0_ISR
+  C:000EH         LINE#         103
+  C:0025H         LINE#         111
+  C:0027H         LINE#         113
+  C:004CH         LINE#         114
+  C:004CH         LINE#         115
+  C:004CH         LINE#         116
+  C:004EH         LINE#         119
+  C:0077H         LINE#         120
+  C:0079H         LINE#         121
+  C:0079H         LINE#         122
+  C:007CH         LINE#         133
+  C:007CH         LINE#         134
+  C:007EH         LINE#         135
+  C:00B6H         LINE#         136
+  C:00B8H         LINE#         137
+  C:00B8H         LINE#         138
+  C:00BAH         LINE#         139
+  C:00BAH         LINE#         140
+  C:00BCH         LINE#         142
+  C:00BEH         LINE#         143
+  C:00BEH         LINE#         144
+  C:00C0H         LINE#         145
+  C:00C0H         LINE#         146
+  C:00C2H         LINE#         147
+  C:00F3H         LINE#         148
+  C:00F5H         LINE#         150
+  C:00FCH         LINE#         152
+  C:00FEH         LINE#         153
+  C:00FEH         LINE#         154
+  C:0100H         LINE#         158
+  C:0106H         LINE#         159
+  C:0108H         LINE#         160
+  C:0108H         LINE#         161
+  C:010AH         LINE#         162
+  C:010DH         LINE#         163
+  C:0113H         LINE#         164
+  C:0113H         LINE#         165
+  C:0113H         LINE#         293
+  -------         ENDPROC       ET0_ISR
+  -------         ENDMOD        408AS_TEST
+
+  -------         MODULE        ?C?COPY
+  C:01F8H         PUBLIC        ?C?COPY
+  -------         ENDMOD        ?C?COPY
+
+  -------         MODULE        ?C?IMUL
+  C:021EH         PUBLIC        ?C?IMUL
+  -------         ENDMOD        ?C?IMUL
+
+Program Size: data=95.0 xdata=16 code=848
+LINK/LOCATE RUN COMPLETE.  0 WARNING(S),  0 ERROR(S)
