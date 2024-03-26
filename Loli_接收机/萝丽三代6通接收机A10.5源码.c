@@ -159,35 +159,37 @@ void LED_flash(u16 t)
 // ROM存储
 // 512字节 u8_L *2
 // 双数扇区
-void IAP_address(u8 address_H, u16 address_L)
-{
-	if (address_L > 0xff)
-		address_H++;
-	IAP_ADDRH = address_H;
-	IAP_ADDRL = address_L;
-}
+// void IAP_address(u8 address_H, u16 address_L)
+// {
+// 	if (address_L > 0xff)
+// 		address_H++;
+// 	IAP_ADDRH = address_H;
+// 	IAP_ADDRL = address_L;
+// }
 // 读数据
-u8 EEPROM_read(u8 address_H, u16 address_L)
+u8 EEPROM_read(u16 address)
 {
 	IAP_CMD = 0x01; // 01 字节读取
-	IAP_address(address_H, address_L);
+	IAP_ADDRL = address;
+	IAP_ADDRH = address >> 8;
 	IAP_TRIG = 0x5a;
 	IAP_TRIG = 0xa5;
 	_nop_();
 	return IAP_DATA;
 }
 // 写入数据
-void EEPROM_write(u8 address_H, u16 address_L, u8 byte)
+void EEPROM_write(u16 address, u8 byte)
 {
 	IAP_CMD = 0x02; // 10 字节写入
 	IAP_DATA = byte;
-	IAP_address(address_H, address_L);
+	IAP_ADDRL = address;
+	IAP_ADDRH = address >> 8;
 	IAP_TRIG = 0x5a;
 	IAP_TRIG = 0xa5;
 	_nop_();
 }
 
-void EEPROM_clean(u8 address_H) // 擦除数据
+void EEPROM_clear(u8 address_H) // 擦除数据
 {
 	IAP_CMD = 0x03; // 11扇区擦除
 	IAP_ADDRH = address_H;
@@ -201,15 +203,15 @@ bit EEPROM_test(u8 address_H)
 {
 	IAP_CONTR = 0x83; // 10000011IAP使能
 
-	EEPROM_clean(address_H);
-	EEPROM_write(address_H, 0, 0x88); // 重复两次(待优化)
-	if (EEPROM_read(address_H, 0) != 0x88)
+	EEPROM_clear(address_H);
+	EEPROM_write((u16)address_H << 8, 0x88); // 重复两次(待优化)
+	if (EEPROM_read((u16)address_H << 8) != 0x88)
 		return 0;
-	EEPROM_clean(address_H);
-	EEPROM_write(address_H, 0, 0x55);
-	if (EEPROM_read(address_H, 0) != 0x55)
+	EEPROM_clear(address_H);
+	EEPROM_write((u16)address_H << 8, 0x55);
+	if (EEPROM_read((u16)address_H << 8) != 0x55)
 		return 0;
-	// EEPROM_clean(address_H);
+	// EEPROM_clear(address_H);
 	return 1;
 }
 
@@ -221,13 +223,13 @@ void DATA_read()
 	IAP_CONTR = 0x83;
 	for (i = 0; i < 40; i++)
 	{
-		TEMP_DATA[i] = EEPROM_read(0, i);
+		TEMP_DATA[i] = EEPROM_read(i);
 		sum += TEMP_DATA[i];
 	}
 
-	sum_read = EEPROM_read(0, 40); // 读校验和
+	sum_read = EEPROM_read(40); // 读校验和
 	sum_read <<= 8;
-	sum_read += EEPROM_read(0, 41);
+	sum_read += EEPROM_read(41);
 
 	IAP_CONTR = 0;
 
@@ -341,9 +343,9 @@ void DATA_save()
 	TEMP_DATA[41] = sum;
 
 	IAP_CONTR = 0x83;
-	EEPROM_clean(0);
+	EEPROM_clear(0);
 	for (i = 0; i < 42; i++)
-		EEPROM_write(0, i, TEMP_DATA[i]);
+		EEPROM_write(i, TEMP_DATA[i]);
 	IAP_CONTR = 0;
 }
 /**************************************************************************/
