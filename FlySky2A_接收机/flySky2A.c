@@ -27,11 +27,6 @@ sbit A7105_CS = P1 ^ 2;
 // typedef unsigned char u8;
 // typedef unsigned int u16;
 // typedef unsigned long u32;
-typedef enum
-{
-	false = 0,
-	true = 1
-} bool;
 
 typedef u16 tick_t;
 
@@ -84,6 +79,9 @@ typedef union
 		SET_BIT(P##_port##M1, _pin); \
 	} while (0) // 开漏输入
 
+/////////////////////////////////////////////////////
+// 数据类型
+/////////////////////////////////////////////////////
 /*****************A7105*********************/
 /**
  * Register addresses
@@ -172,9 +170,7 @@ typedef enum
 	A7105_RST_RDPTR = 0xF0
 } A7105_state_t;
 
-/////////////////////////////////////////////////////
-// flySky2A相关数据类型
-/////////////////////////////////////////////////////
+/*****************flySky2A*********************/
 typedef struct
 {
 	u8 type;
@@ -294,7 +290,7 @@ data tick_t timeLastSBUSPacket;
 data u8 cnt33ms = 0;	 // 32.768ms
 data u8 cnt33ms_led = 0; // 32.768ms
 
-bit bound = false;
+bit restart;
 data u8 timeBindRequest = 0;
 
 data tick_t timeout = 0;		// 下个包的超时时间
@@ -302,22 +298,61 @@ data tick_t timeLastPacket = 0; // 上一次收到包的时间
 data u8 countTimeout = 0;		// 接收超时次数
 data u8 countPacket = 0;		// 接收包计数
 
-bit waitTx = false;		   // 等待发送
+bit waitTx = 0;			   // 等待发送
 data tick_t timeTxRequest; // 请求发送的时间
 
-bit sendTelemetry = false; // 发送回传包请求
+bit sendTelemetry = 0; // 发送回传包请求
 
 data u8 errorRate = 0; // 误码率
 // data u16 rssi_dBm = 0;				//
 
 data tick_t txrx_finished_time;
-// bit txrx_finished = false;
+// bit txrx_finished = 0;
 
 data u8 adc_voltage = 0;
+
+data u8 cntLastCal = 0;
 
 /////////////////////////////////////////////////////
 // common
 /////////////////////////////////////////////////////
+void Delay500ms() //@24.000MHz
+{
+	u8 i, j, k;
+
+	_nop_();
+	_nop_();
+	i = 46;
+	j = 153;
+	k = 245;
+	do
+	{
+		do
+		{
+			while (--k)
+				;
+		} while (--j);
+	} while (--i);
+}
+
+void Delay100ms() //@24.000MHz
+{
+	u8 i, j, k;
+
+	_nop_();
+	_nop_();
+	i = 10;
+	j = 31;
+	k = 147;
+	do
+	{
+		do
+		{
+			while (--k)
+				;
+		} while (--j);
+	} while (--i);
+}
 
 tick_t micros()
 {
@@ -330,6 +365,19 @@ tick_t micros()
 	} while (th != CH);
 	return (((tick_t)th << 8) + tl);
 }
+
+#define LED_flash() \
+	LED = 0;        \
+	Delay100ms();   \
+	LED = 1;        \
+	Delay100ms();   \
+                    \
+	LED = 0;        \
+	Delay100ms();   \
+	LED = 1;        \
+                    \
+	Delay500ms();   \
+	Delay500ms();
 
 /*********************EEPROM**************************/
 // 每个扇区512字节
@@ -572,6 +620,33 @@ void ADC_Init()
 	ADC_BEGIN(0);						 //?
 }
 
+////////////////////////////////////////////////
+
+void RFconfig_Load()
+{
+	if (EEPROM_read_byte(Address0) == 0x55 && EEPROM_read_byte(Address0 + 1) == 0xAA)
+	{
+		// u8 offset = 2;
+		EEPROM_read(Address0 + 2, (u8 *)&TxID, sizeof(TxID));
+		// offset += sizeof(TxID);
+		EEPROM_read(Address0 + sizeof(TxID) + 2, RF_ChannelMap, FS_2A_FREQ_CHANNEL_COUNT);
+		// offset += FS_2A_FREQ_CHANNEL_COUNT;
+	}
+	else
+		restart = 1;
+}
+
+void RFconfig_Save()
+{
+	// u8 offset = 2;
+	EEPROM_clear(Address0);
+	EEPROM_write_byte(Address0, 0x55);
+	EEPROM_write_byte(Address0 + 1, 0xAA);
+	EEPROM_write(Address0 + 2, (u8 *)&TxID, sizeof(TxID));
+	// offset += sizeof(TxID);
+	EEPROM_write(Address0 + sizeof(TxID) + 2, RF_ChannelMap, FS_2A_FREQ_CHANNEL_COUNT);
+	// offset += FS_2A_FREQ_CHANNEL_COUNT;
+}
 /////////////////////////////////////////////////////
 // A7105
 /////////////////////////////////////////////////////
@@ -681,11 +756,19 @@ void A7105Config()
 	A7105Strobe(A7105_STANDBY);
 }
 
-#define A7105Init()         \
-	A7105_CS = 1;           \
-	A7105SoftReset();       \
-	A7105WriteID(A7105_ID); \
+void A7105_Init()
+{
+	A7105_CS = 1;
+	A7105SoftReset();
+	A7105WriteID(A7105_ID);
+	while (~A7105ReadID()) // 无线模块异常,双闪
+	{
+		LED_flash();
+		A7105SoftReset();
+		A7105WriteID(A7105_ID);
+	};
 	A7105Config();
+}
 /////////////////////////////////////////////////////
 // flySky2A
 /////////////////////////////////////////////////////
@@ -717,7 +800,7 @@ u8 stepChannel(u8 step)
 //{
 //     //const FS_2A_RcDataPaket_t *rcPacket = (const FS_2A_RcDataPaket_t*) packet;
 //     //return (rcPacket->RxID == RxID && rcPacket->TxID == TxID);
-//		return true;
+//		return 1;
 // }
 
 void buildAndWriteTelemetry(u8 *packet)
@@ -754,133 +837,81 @@ void buildAndWriteTelemetry(u8 *packet)
 	}
 }
 
-bit flySky2AInit()
+void FS_2A_Connect()
 {
-	u8 RxChannel;
+	A7105WriteReg(A7105_0F_CHANNEL, RF_BindChannels[0]);
+	A7105Strobe(A7105_RX);
+	while (RF_ChannelMap[0] == 0)
+	{
+		// LED_flash(100);
+		if (CCF0)
+		{
+			CCF0 = 0;
+			A7105ReadFIFO(packet, FS_2A_PAYLOAD_SIZE - 10);
+			switch (packet[0])
+			{
+			case FLYSKY_2A_PACKET_BIND1:
+			case FLYSKY_2A_PACKET_BIND2:
+				// data flySky2ABindPkt_t data *bindPacket;
+				// bindPacket = (flySky2ABindPkt_t *)packet;
+				// if (packet[11] != 0xFF)
+				memcpy(RF_ChannelMap, &packet[11], FS_2A_FREQ_CHANNEL_COUNT); // get TX channels
+				TxID = *(u32 *)&packet[1];
+				*(u32 *)&packet[5] = RxID;
+				memset(&packet[11], 0xFF, FS_2A_FREQ_CHANNEL_COUNT + 10); // erase channelMap and 10 bytes after it
+				A7105WriteFIFO(packet, FS_2A_PAYLOAD_SIZE);
+				break;
+			default:
+				A7105Strobe(A7105_RX);
+				break;
+			} // 接收数据错误情况处理:wait
+		}
+	}
+	RFconfig_Save();
+	A7105Strobe(A7105_TX);
+	while (~CCF0) // 发后不管(待)
+		;
+	CCF0 = 0;
+	// A7105WriteReg_D(A7105_0F_CHANNEL, stepChannel(1));
+	// A7105Strobe(A7105_RX);
+}
 
+void FS_2A_Init()
+{
+	KEY = 1;					  // 对频按键
 	RxID = *((u32 *)ID_ADDR_RAM); // 使用STC的ID号前4个字节作为rxID
-
-	A7105Init();
-	if (A7105ReadID() != A7105_ID)
-		return 0; // 无线模块异常
-
-	if (TxID == 0)
-	{
-		bound = false; // 进入对码模式
-		RxChannel = RF_BindChannels[0];
-	}
-	else
-	{
-		bound = true;
-		RxChannel = stepChannel(0);
-	}
-
-	A7105WriteReg(A7105_0F_CHANNEL, RxChannel);
+	RFconfig_Load();
+	if (restart | ~KEY)
+		FS_2A_Connect();
+	A7105WriteReg(A7105_0F_CHANNEL, stepChannel((restart) ? 1 : 0));
 	A7105Strobe(A7105_RX); // start listening
 
 	resetTimeout(0);
-	return 1;
 }
+
 ////////////////////////////////////////////////
+#define initial()    \
+	UartInit_SBUS(); \
+	ADC_Init();      \
+	PCA_Init();      \
+	Timer0_Init();   \
+	SPI_Init();      \
+	A7105_Init();    \
+	FS_2A_Init();
 
-void RFconfig_Load()
-{
-	if (EEPROM_read_byte(Address0) == 0x55 && EEPROM_read_byte(Address0 + 1) == 0xAA)
-	{
-		// u8 offset = 2;
-		EEPROM_read(Address0 + 2, (u8 *)&TxID, sizeof(TxID));
-		// offset += sizeof(TxID);
-		EEPROM_read(Address0 + sizeof(TxID) + 2, RF_ChannelMap, FS_2A_FREQ_CHANNEL_COUNT);
-		// offset += FS_2A_FREQ_CHANNEL_COUNT;
-	}
-	else
-		TxID = 0;
-}
-
-void RFconfig_Save()
-{
-	// u8 offset = 2;
-	EEPROM_clear(Address0);
-	EEPROM_write_byte(Address0, 0x55);
-	EEPROM_write_byte(Address0 + 1, 0xAA);
-	EEPROM_write(Address0 + 2, (u8 *)&TxID, sizeof(TxID));
-	// offset += sizeof(TxID);
-	EEPROM_write(Address0 + sizeof(TxID) + 2, RF_ChannelMap, FS_2A_FREQ_CHANNEL_COUNT);
-	// offset += FS_2A_FREQ_CHANNEL_COUNT;
-}
 ////////////////////////////////////////////////
-
-void Delay500ms() //@24.000MHz
-{
-	u8 i, j, k;
-
-	_nop_();
-	_nop_();
-	i = 46;
-	j = 153;
-	k = 245;
-	do
-	{
-		do
-		{
-			while (--k)
-				;
-		} while (--j);
-	} while (--i);
-}
-
-void Delay100ms() //@24.000MHz
-{
-	u8 i, j, k;
-
-	_nop_();
-	_nop_();
-	i = 10;
-	j = 31;
-	k = 147;
-	do
-	{
-		do
-		{
-			while (--k)
-				;
-		} while (--j);
-	} while (--i);
-}
 
 void main()
 {
 	Delay500ms();
-	RFconfig_Load();
-	UartInit_SBUS();
-	ADC_Init();
-	PCA_Init();
-	Timer0_Init();
-	SPI_Init();
-	KEY = 1;
+	initial();
 
-	if (!flySky2AInit()) // 无线错误,双闪
-	{
-		while (1)
-		{
-			LED = 0;
-			Delay100ms();
-			LED = 1;
-			Delay100ms();
-
-			LED = 0;
-			Delay100ms();
-			LED = 1;
-
-			Delay500ms();
-			Delay500ms();
-		}
-	}
 	timeLastSBUSPacket = micros();
+
 	while (1)
 	{
 		static data tick_t tick_now;
-		bit signalReceived = false; // 收到通道数据
+		bit signalReceived = 0; // 收到通道数据
 
 		data u8 modeReg;
 
@@ -891,17 +922,12 @@ void main()
 			A7105ReadReg_D(A7105_00_MODE, modeReg);
 			if (((modeReg & A7105_MODE_1_TRSR) != 0) && ((modeReg & A7105_MODE_0_TRER) == 0)) // TX complete
 			{
-				if (bound)
-				{
-					A7105WriteReg_D(A7105_0F_CHANNEL, stepChannel(1));
-				}
+				A7105WriteReg_D(A7105_0F_CHANNEL, stepChannel(1));
 				A7105Strobe(A7105_RX);
 			}
 			else if ((modeReg & (A7105_MODE_5_CRCF | A7105_MODE_0_TRER)) == 0) // RX complete, CRC pass
 			{
-
-				data u8 bytesToRead = (bound) ? (9 + 2 * FS_2A_CH_COUNT) : (11 + FS_2A_FREQ_CHANNEL_COUNT);
-				A7105ReadFIFO(packet, bytesToRead);
+				A7105ReadFIFO(packet, (9 + 2 * FS_2A_CH_COUNT));
 				switch (packet[0])
 				{
 				case FLYSKY_2A_PACKET_SETTINGS:	   // receiver settings
@@ -927,36 +953,17 @@ void main()
 
 								buildAndWriteTelemetry(packet);
 								timeTxRequest = txrx_finished_time;
-								waitTx = true;
-								sendTelemetry = false;
+								waitTx = 1;
+								sendTelemetry = 0;
 							}
 
-							signalReceived = true;
+							signalReceived = 1;
 						}
 
 						if (!waitTx)
 						{
 							A7105WriteReg_D(A7105_0F_CHANNEL, stepChannel(1));
 						}
-					}
-					break;
-				case FLYSKY_2A_PACKET_BIND1:
-				case FLYSKY_2A_PACKET_BIND2:
-					if (!bound)
-					{
-						// data FS_2A_BindPaket_t data *bindPacket;
-						resetTimeout(txrx_finished_time);
-						// bindPacket = (FS_2A_BindPaket_t *)packet;
-						if (packet[11] != 0xFF)
-							memcpy(RF_ChannelMap, &packet[11], FS_2A_FREQ_CHANNEL_COUNT); // get TX channels
-						TxID = *(u32 *)&packet[1];
-						*(u32 *)&packet[5] = RxID;
-						memset(&packet[11], 0xFF, FS_2A_FREQ_CHANNEL_COUNT + 10); // erase channelMap and 10 bytes after it
-
-						waitTx = true;
-						timeTxRequest = txrx_finished_time;
-						cnt33ms = 0; // 200ms后对频成功
-						A7105WriteFIFO(packet, FS_2A_PAYLOAD_SIZE);
 					}
 					break;
 				default:
@@ -977,104 +984,60 @@ void main()
 		if (waitTx && (micros() - timeTxRequest) > TX_DELAY) // 请求之后500us发一个包
 		{
 			A7105Strobe(A7105_TX);
-			waitTx = false;
-		}
-
-		// 对频按键
-		if (KEY == 0)
-		{
-			if (timeBindRequest)
-			{
-				if ((cnt33ms - timeBindRequest) >= 61) // 长按2s
-				{
-					bound = false;
-					TxID = 0;
-					memset(RF_ChannelMap, 0, FS_2A_FREQ_CHANNEL_COUNT);
-					A7105WriteReg(A7105_0F_CHANNEL, RF_BindChannels[0]);
-				}
-			}
-			else
-			{
-				timeBindRequest = cnt33ms;
-			}
-		}
-		else
-		{
-			timeBindRequest = 0;
+			waitTx = 0;
 		}
 
 		tick_now = micros();
-		if (bound)
+
+		// 接收包超时处理
+		if ((tick_now - timeLastPacket) > timeout)
 		{
-			static data u8 cntLastCal = 0;
+			u16 stepOver = (tick_now - timeLastPacket) / (3850 * 2); // flySky2ATimings.packet;
+			timeLastPacket = (stepOver > 1) ? (tick_now) : (timeLastPacket + timeout);
 
-			// 接收包超时处理
-			if ((tick_now - timeLastPacket) > timeout)
-			{
-				u16 stepOver = (tick_now - timeLastPacket) / (3850 * 2); // flySky2ATimings.packet;
-				timeLastPacket = (stepOver > 1) ? (tick_now) : (timeLastPacket + timeout);
+			A7105Strobe(A7105_STANDBY);
+			A7105WriteReg(A7105_0F_CHANNEL, stepChannel(stepOver % FS_2A_FREQ_CHANNEL_COUNT));
+			A7105Strobe(A7105_RX);
 
-				A7105Strobe(A7105_STANDBY);
-				A7105WriteReg(A7105_0F_CHANNEL, stepChannel(stepOver % FS_2A_FREQ_CHANNEL_COUNT));
-				A7105Strobe(A7105_RX);
-
-				if (countTimeout > 31)
-				{						// 连续丢了32个包
-					timeout = 5775 * 2; // flySky2ATimings.syncPacket;
-				}
-				else
-				{
-					timeout = 3850 * 2; // flySky2ATimings.packet;
-					countTimeout++;
-				}
+			if (countTimeout > 31)
+			{						// 连续丢了32个包
+				timeout = 5775 * 2; // flySky2ATimings.syncPacket;
 			}
-
-			// 101包的时间,统计误码率,并启动发送回传包
-			if ((cnt33ms - cntLastCal) >= 12) // 3.85*101=388.85/32.768=11.867
+			else
 			{
-				cntLastCal = cnt33ms;
-
-				// 误码率统计
-				errorRate = (countPacket >= 100) ? (0) : (100 - countPacket);
-				countPacket = 0;
-
-				// 获取一次电压
-				adc_voltage = ADC_RES;
-				ADC_BEGIN(0);
-				// 发送回传包
-				sendTelemetry = true;
-			}
-
-			//
-			if (errorRate > 80) // 错误率达80%
-			{
-				if (cnt33ms_led >= 400 / 33) // 250ms慢闪，信号丢失
-				{
-					cnt33ms_led = 0;
-					LED = !LED;
-				}
-			}
-			else // 通信正常，常亮
-			{
-				LED = 0;
+				timeout = 3850 * 2; // flySky2ATimings.packet;
+				countTimeout++;
 			}
 		}
-		else // 正在对码
-		{
-			if (cnt33ms > 6 && RF_ChannelMap[0] != 0 && TxID != 0) // 对码成功,200ms
-			{
-				bound = true;
-				RFconfig_Save();
-				cnt33ms = 0;
-				A7105WriteReg_D(A7105_0F_CHANNEL, stepChannel(1));
-				resetTimeout(micros());
-			}
 
-			if (cnt33ms_led >= 3) // 100ms快闪
+		// 101包的时间,统计误码率,并启动发送回传包
+		if ((cnt33ms - cntLastCal) >= 12) // 3.85*101=388.85/32.768=11.867
+		{
+			cntLastCal = cnt33ms;
+
+			// 误码率统计
+			errorRate = (countPacket >= 100) ? (0) : (100 - countPacket);
+			countPacket = 0;
+
+			// 获取一次电压
+			adc_voltage = ADC_RES;
+			ADC_BEGIN(0);
+			// 发送回传包
+			sendTelemetry = 1;
+		}
+
+		//
+		if (errorRate > 80) // 错误率达80%
+		{
+			if (cnt33ms_led >= 400 / 33) // 250ms慢闪，信号丢失
 			{
 				cnt33ms_led = 0;
 				LED = !LED;
 			}
+		}
+		else // 通信正常，常亮
+		{
+			LED = 0;
 		}
 
 		// 14ms发一次sbus数据
@@ -1111,11 +1074,6 @@ void main()
 			sbus_cnt = 0;
 			sbus_busy = 1;
 		}
-	}
-
-	while (1)
-	{
-		Delay100ms();
 	}
 }
 /////////////////////////////////////////////////////////////////////////////////
