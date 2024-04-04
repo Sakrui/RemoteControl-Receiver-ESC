@@ -3,7 +3,9 @@
 #define u8 unsigned char
 #define u16 unsigned int
 
-// 15ç³»åˆ—æ–°å¢å¯„å­˜å™¨
+#define FOSC_M 12
+
+// 15ÏµÁĞĞÂÔö¼Ä´æÆ÷
 sfr IAP_DATA = 0xc2;
 sfr IAP_ADDRH = 0xc3;
 sfr IAP_ADDRL = 0xc4;
@@ -28,7 +30,7 @@ sfr P3M0 = 0xb2;
 sfr P4M0 = 0xb4;
 sfr P1M1 = 0x91;
 
-sfr P_SW1 = 0xA2; // å¤–è®¾åŠŸèƒ½åˆ‡æ¢å¯„å­˜å™¨1
+sfr P_SW1 = 0xA2; // ÍâÉè¹¦ÄÜÇĞ»»¼Ä´æÆ÷1
 sfr CMOD = 0xd9;
 sfr CCON = 0xd8;
 sfr CCAPM0 = 0xda;
@@ -43,7 +45,7 @@ sfr PCA_PWM0 = 0xf2;
 sfr PCA_PWM1 = 0xf3;
 sfr PCA_PWM2 = 0xf4;
 
-sbit CH1 = P1 ^ 0; // å®šä¹‰8ä¸ªé€šé“è¾“å‡º
+sbit CH1 = P1 ^ 0; // ¶¨Òå8¸öÍ¨µÀÊä³ö
 sbit CH2 = P1 ^ 1;
 sbit CH3 = P1 ^ 2;
 sbit CH4 = P1 ^ 3;
@@ -51,6 +53,13 @@ sbit CH5 = P1 ^ 4;
 sbit CH6 = P1 ^ 5;
 sbit CH7 = P1 ^ 6;
 sbit CH8 = P1 ^ 7;
+
+sbit MDO = P1 ^ 5; // ¶¨ÒåÎŞÏßÄ£¿éµÄ¹Ü½Å
+sbit SCK = P5 ^ 4;
+sbit CE = P5 ^ 5;
+sbit IRQ = P1 ^ 4;
+sbit MDI = P1 ^ 3;
+sbit CSN = P1 ^ 2;
 
 u16 temp1, temp2; // u16
 u8 t_output;
@@ -60,26 +69,17 @@ u16 idata Idata[8] = {1023};
 u16 xdata Xdata[8] = {1023};
 u8 Timer_t;
 u16 CH_data[8] = {512, 0, 658, 731, 804, 877, 950, 1023};
+u8 key;
 
-// void TimerInit()
-// {
-//     AUXR = 0x40; // æ—¶é’Ÿ1T
-//     IE = 0x88;   // å…è®¸T1ä¸­æ–­
-//     IP = 0x08;   // T1é«˜ä¼˜å…ˆ(å®šæ—¶å™¨1)
-// }
-// void TimerStart()
-// {
-//     TR1 = 1;
-// }
-// u16 TimerEnd()
-// {
-//     TR1 = 0;
-//     //u16 time;
-// }
-
-main()
+void UART_send(u8 byte)
 {
-    u16 mainData[8] = {1023};
+    SBUF = byte; // ½«Òª·¢ËÍµÄ×Ö½ÚĞ´Èëµ½´®¿ÚÊı¾İ¼Ä´æÆ÷ SBUF
+    while (!TI)
+        ;   // µÈ´ı·¢ËÍÍê³É
+    TI = 0; // ·¢ËÍÍê³ÉºóÇåÁã·¢ËÍÍê³É±êÖ¾ TI
+}
+void CH_Init()
+{
     CH1 = 0;
     CH2 = 0;
     CH3 = 0;
@@ -88,19 +88,45 @@ main()
     CH6 = 0;
     CH7 = 0;
     CH8 = 0;
-
     // delay_ms(200);
     P1M0 = 0xff;
-
-    IP = 0x02; // T0é«˜ä¼˜å…ˆ(å®šæ—¶å™¨0)
-    IE = 0x82; // å…è®¸T0ä¸­æ–­
-    // TMOD = 0x01; // ä¸è‡ªåŠ¨é‡è£…æ¨¡å¼
-    TR0 = 1; // æ‰“å¼€T0å®šæ—¶å™¨ æ—¶é’Ÿ12T
-    while (1)
-        ;
+}
+void T0_Init()
+{
+    IP = 0x02; // T0¸ßÓÅÏÈ(¶¨Ê±Æ÷0)
+    IE = 0x82; // ÔÊĞíT0ÖĞ¶Ï
+    // TMOD = 0x01; // ²»×Ô¶¯ÖØ×°Ä£Ê½
+    TR0 = 1; // ´ò¿ªT0¶¨Ê±Æ÷ Ê±ÖÓ12T
 }
 
-void ET0_isr() interrupt 1 // å®šæ—¶å™¨0ç”¨ä½œä¿¡å·è¾“å‡º
+#define Timer_16Bit_1T_us(_us) (u16)(0x10000 - (_us) * FOSC_M)
+
+void UART_Init()
+{
+    // bps=Òç³öÂÊ/4
+    // Òç³öÂÊ=sysCLK/[H,L]
+    SCON = 0x40;
+    T2L = 0xE6;
+    T2H = 0xFF;
+    AUXR |= 0x15; // T2ÎªSerial_1²¨ÌØÂÊ·¢ÉúÆ÷
+                  // T2Ê±ÖÓÎª1T
+}
+
+main()
+{
+    u16 mainData[8] = {1023};
+    CH_Init();
+    T0_Init();
+    UART_Init();
+
+    while (1)
+    {
+        (key == 9) ? key = 1 : key++;
+        UART_send(key);
+    }
+}
+
+void ET0_isr() interrupt 1 // ¶¨Ê±Æ÷0ÓÃ×÷ĞÅºÅÊä³ö
 {
     // u16 Local[8] = {1023};
 
@@ -138,7 +164,7 @@ void ET0_isr() interrupt 1 // å®šæ—¶å™¨0ç”¨ä½œä¿¡å·è¾“å‡º
         break;
     case 3:
         CH3 = 1;
-        //temp1 = 0xFE0C - (CH_data[7] * 25 >> 1) * 5 >> 5;
+        // temp1 = 0xFE0C - (CH_data[7] * 25 >> 1) * 5 >> 5;
         CH3 = 0;
         TH0 = 0xff, TL0 = 0xff;
         break;
@@ -167,26 +193,26 @@ void ET0_isr() interrupt 1 // å®šæ—¶å™¨0ç”¨ä½œä¿¡å·è¾“å‡º
     // switch (t_output)
     // {
     // case 1:
-    //     // è¾“å‡ºèˆµé‡
+    //     // Êä³ö¶æÁ¿
     //     CH1 = 1;
 
     //     temp2 = 0x1F63C - temp1;
-    //     TL0 = temp2, TH0 = temp2 >> 8; // 280~1661/è„‰å®½
+    //     TL0 = temp2, TH0 = temp2 >> 8; // 280~1661/Âö¿í
     //     break;
 
     // case 2:
     //     CH1 = 0;
 
-    //     // temp1 = 64725 - CH_data[1] * 27 / 20; // 0~1382/å€¼
+    //     // temp1 = 64725 - CH_data[1] * 27 / 20; // 0~1382/Öµ
     //     temp1 = 0xFE0C - CH_data[1] * 2 + CH_data[1] * 3 / 64;
-    //     TL0 = temp1, TH0 = temp1 >> 8; // 125/64 500~2498(2500)/è„‰å®½
+    //     TL0 = temp1, TH0 = temp1 >> 8; // 125/64 500~2498(2500)/Âö¿í
     //     break;
 
     // case 3:
 
     //     CH2 = 1;
 
-    //     temp2 = 0x1F63C - temp1; // 2500us*8/å‘¨æœŸ
+    //     temp2 = 0x1F63C - temp1; // 2500us*8/ÖÜÆÚ
     //     TL0 = temp2, TH0 = temp2 >> 8;
     //     break;
 
