@@ -367,7 +367,7 @@ u8 SPI(u8 byte)
 void REG_write(u8 address, u8 command)
 {
 	CSN = 0;
-	SPI(0x20 + address);
+	SPI(0x20 + address); //|
 	SPI(command);
 	CSN = 1;
 }
@@ -496,13 +496,17 @@ void NRF_test() // 无线模块终极测试
 	SCK = 0;
 	CE = 0; // HIGH使能
 
-	// REG_write(0x07, 0x40);
+	CSN = 0;
+	SPI(0xE2);
+	CSN = 1;
+	REG_write(0x07, 0x60); // 清空FIFO与中断
+
 	REG_write(0x00, 0x0a); // 写 Config寄存器
 						   // 00001010 上电/TX
 
 	CSN = 0;			   // LOW片选
 	if (SPI(0x00) != 0x0e) // 读
-		NRF_error = 0x02;  // 返回Status寄存器值(0x0e)
+		NRF_error = 2;	   // 返回Status寄存器值(0x0e)
 						   // MISO/(CSN/CLK) bad(1)
 	if (SPI(0x00) != 0x0a) // 8位Config寄存器值
 		NRF_error++;	   // MOSI bad(2)
@@ -823,13 +827,13 @@ void initial()
 	while (NRF_error)
 	{
 		u8 t = NRF_error;
+		LED = 1;
 		delay_ms(500);
 		while (t)
 		{
 			LED_flash(300);
 			t--;
 		}
-		LED = 1;
 	}
 
 	NRF_init();
