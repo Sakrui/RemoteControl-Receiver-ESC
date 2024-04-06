@@ -260,7 +260,7 @@ typedef struct
 #define A7105_ID 0x5475C52A
 code u8 FS_2A_Regs[] = {
 	0xff, 0x62, 0x00, 0x25, 0x00, 0xff, 0xff, 0x00,
-	0x00, 0x00, 0x00, 0x01, 0x19, 0x05, 0x00, 0x50,
+	0x00, 0x00, 0x00, 0x01, 0x19, 0x05, 0x00, 0x50, // GIO1/GIO2 0x01/0x19
 	0x9e, 0x4b, 0x00, 0x02, 0x16, 0x2b, 0x12, 0x4f,
 	0x62, 0x80, 0xff, 0xff, 0x2a, 0x32, 0xc3, 0x1f,
 	0x1e, 0xff, 0x00, 0xff, 0x00, 0x00, 0x3b, 0x00,
@@ -298,6 +298,7 @@ data tick_t timeLastPacket = 0; // 上一次收到包的时间
 data u8 countTimeout = 0;		// 接收超时次数
 data u8 countPacket = 0;		// 接收包计数
 
+data u8 modeReg;
 bit waitTx = 0;			   // 等待发送
 data tick_t timeTxRequest; // 请求发送的时间
 
@@ -527,13 +528,11 @@ void SPI_Init()
 // timer2作为波特率发生器
 void UartInit_SBUS()
 {
-	SCON = 0xD8; // 9位可变波特率/允许RxD,校验位(9位)初始为1
-	// bps=溢出率/4
+	SCON = 0xC8;	  // 9位可变波特率/禁止RxD,校验位(9位)初始为1
+					  // bps=溢出率/4
 	AUXR = 0x15;	  // 设置波特率发生器（T2 1T）
 	T2L = T2_HL;	  // 100kbps
 	T2H = T2_HL >> 8; // 溢出率=sysCLK/60
-
-	REN = 0; //?
 
 	ES = 1; // 允许串口中断
 	EA = 1; // 打开总中断
@@ -561,8 +560,8 @@ F(M)	1T(ms)	12T(ms)
 24		2.731 	32.768
 35		1.872 	22.469
 ***********************/
-#define TIMER_16BIT_12T_US(_) (u16)(0x10000 - (_) * (FOSC_M / 12))
-#define TIMER_16BIT_1T_US(_) (u16)(0x10000 - _ * FOSC_M)
+#define u16_TIMER_12T_us(_) (u16)(0x10000 - (_) * (FOSC_M / 12))
+#define u16_TIMER_1T_us(_) (u16)(0x10000 - _ * FOSC_M)
 
 #define AUXR_T0x12 0x80
 #define AUXR_T1x12 0x40
@@ -573,8 +572,8 @@ void Timer0_Init()
 	AUXR &= ~AUXR_T0x12; // 12T
 	// AUXR |= AUXR_T0x12;	 // 1T
 	TMOD &= ~(0x0F); // 16位自动重载
-	TL0 = TIMER_16BIT_12T_US(400);
-	TH0 = TIMER_16BIT_12T_US(400) >> 8; // 4ms ??0.4ms
+	TL0 = u16_TIMER_12T_us(400);
+	TH0 = u16_TIMER_12T_us(400) >> 8; // 4ms ??0.4ms
 
 	ET0 = 1; // 允许T0中断
 	EA = 1;	 // 打开总中断
@@ -593,12 +592,12 @@ void PCA_Init()
 			  // 清除模块中断标志
 	CL = 0; // 复位PCA计数器寄存器
 	CH = 0;
-	CMOD = CF_EN; // PCA时钟 12T(sysCLK)/使能PCA溢出中断
+	CMOD = CF_EN; // PCA时钟 12T/使能PCA溢出中断
+				  // 16位计数器
+	CR = 1;		  // 开启PCA计数器
 
-	CR = 1; // 开启PCA计数器
-
-	CCAPM0 = 0x10; // 16位捕获模式/禁止捕获中断(PCA模块0)
-				   //(下降沿捕获,可测从低电平开始的整个周期)
+	CCAPM0 = 0x10; // 下降沿捕获模式/禁止捕获中断(PCA模块0)
+				   // (可测得从低电平开始的整个周期)
 }
 /********************ADC*****************/
 #define ADC_POWER 0x80	 // ADC电源控制位
@@ -913,20 +912,19 @@ void main()
 		static data tick_t tick_now;
 		bit signalReceived = 0; // 收到通道数据
 
-		data u8 modeReg;
-
+		// 非CCP方案修改(待)
 		if (CCF0) // 下降沿捕获标志
 		{
 			CCF0 = 0;
 			txrx_finished_time = (CCAP0H << 8) + CCAP0L; // 捕获时间
+
 			A7105ReadReg_D(A7105_00_MODE, modeReg);
-			if (((modeReg & A7105_MODE_1_TRSR) != 0) && ((modeReg & A7105_MODE_0_TRER) == 0)) // TX complete
+			switch (modeReg & (A7105_MODE_5_CRCF | A7105_MODE_1_TRSR | A7105_MODE_0_TRER))
 			{
+			case A7105_MODE_1_TRSR:
 				A7105WriteReg_D(A7105_0F_CHANNEL, stepChannel(1));
-				A7105Strobe(A7105_RX);
-			}
-			else if ((modeReg & (A7105_MODE_5_CRCF | A7105_MODE_0_TRER)) == 0) // RX complete, CRC pass
-			{
+				break;
+			case 0x00:
 				A7105ReadFIFO(packet, (9 + 2 * FS_2A_CH_COUNT));
 				switch (packet[0])
 				{
@@ -936,30 +934,27 @@ void main()
 					// if (isValidPacket(packet)) 		//包校验
 					{
 						resetTimeout(txrx_finished_time);
-						rcData[0].parse.h = packet[9 + 1], rcData[0].parse.l = packet[9 + 0];
-						rcData[1].parse.h = packet[11 + 1], rcData[1].parse.l = packet[11 + 0];
-						rcData[2].parse.h = packet[13 + 1], rcData[2].parse.l = packet[13 + 0];
-						rcData[3].parse.h = packet[15 + 1], rcData[3].parse.l = packet[15 + 0];
-						rcData[4].parse.h = packet[17 + 1], rcData[4].parse.l = packet[17 + 0];
-						rcData[5].parse.h = packet[19 + 1], rcData[5].parse.l = packet[19 + 0];
-						rcData[6].parse.h = packet[21 + 1], rcData[6].parse.l = packet[21 + 0];
-						rcData[7].parse.h = packet[23 + 1], rcData[7].parse.l = packet[23 + 0];
+						rcData[0].raw = *(u16 *)&packet[9];
+						rcData[1].raw = *(u16 *)&packet[11];
+						rcData[2].raw = *(u16 *)&packet[13];
+						rcData[3].raw = *(u16 *)&packet[15];
+						rcData[4].raw = *(u16 *)&packet[17];
+						rcData[5].raw = *(u16 *)&packet[19];
+						rcData[6].raw = *(u16 *)&packet[21];
+						rcData[7].raw = *(u16 *)&packet[23];
 
 						if (packet[0] == FLYSKY_2A_PACKET_RC_DATA)
 							;
 						{
 							if (sendTelemetry)
 							{
-
 								buildAndWriteTelemetry(packet);
 								timeTxRequest = txrx_finished_time;
 								waitTx = 1;
 								sendTelemetry = 0;
 							}
-
 							signalReceived = 1;
 						}
-
 						if (!waitTx)
 						{
 							A7105WriteReg_D(A7105_0F_CHANNEL, stepChannel(1));
@@ -969,13 +964,12 @@ void main()
 				default:
 					break;
 				}
-
-				if (!waitTx)
-				{
-					A7105Strobe(A7105_RX);
-				}
+				break;
+			default:
+				break;
 			}
-			else
+
+			if (!waitTx)
 			{
 				A7105Strobe(A7105_RX);
 			}
@@ -1112,8 +1106,8 @@ void uart_isr() interrupt 4
 }
 
 //@24M,12T
-#define GET_CHANNEL_HT(_us) (65536 - (((_us) << 1) - 800))
-#define GET_CHANNEL_LT(_us) (65536 - ((_us) << 1))
+#define GET_CHANNEL_HT(_us) (0x10000 - (((_us) << 1) - 800))
+#define GET_CHANNEL_LT(_us) (0x10000 - ((_us) << 1))
 void tim0_isr() interrupt 1
 {
 	data halfword_t ppm_ht;
