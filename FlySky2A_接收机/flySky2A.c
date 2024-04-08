@@ -760,13 +760,13 @@ void A7105_Init()
 	A7105_CS = 1;
 	A7105SoftReset();
 	A7105WriteID(A7105_ID);
+	A7105Config();
 	while (~A7105ReadID()) // 无线模块异常,双闪
 	{
 		LED_flash();
 		A7105SoftReset();
 		A7105WriteID(A7105_ID);
 	};
-	A7105Config();
 }
 /////////////////////////////////////////////////////
 // flySky2A
@@ -838,6 +838,7 @@ void buildAndWriteTelemetry(u8 *packet)
 
 void FS_2A_Connect()
 {
+	RF_ChannelMap[0] = 0;
 	A7105WriteReg(A7105_0F_CHANNEL, RF_BindChannels[0]);
 	A7105Strobe(A7105_RX);
 	while (RF_ChannelMap[0] == 0)
@@ -928,39 +929,36 @@ void main()
 				A7105ReadFIFO(packet, (9 + 2 * FS_2A_CH_COUNT));
 				switch (packet[0])
 				{
-				case FLYSKY_2A_PACKET_SETTINGS:	   // receiver settings
-				case FLYSKY_2A_PACKET_FS_SETTINGS: // failsafe settings
 				case FLYSKY_2A_PACKET_RC_DATA:
 					// if (isValidPacket(packet)) 		//包校验
 					{
 						resetTimeout(txrx_finished_time);
-						rcData[0].raw = *(u16 *)&packet[9];
-						rcData[1].raw = *(u16 *)&packet[11];
-						rcData[2].raw = *(u16 *)&packet[13];
-						rcData[3].raw = *(u16 *)&packet[15];
-						rcData[4].raw = *(u16 *)&packet[17];
-						rcData[5].raw = *(u16 *)&packet[19];
-						rcData[6].raw = *(u16 *)&packet[21];
-						rcData[7].raw = *(u16 *)&packet[23];
+						rcData[0].raw = (packet[10] << 8) | packet[9];
+						rcData[1].raw = (packet[12] << 8) | packet[11];
+						rcData[2].raw = (packet[14] << 8) | packet[13];
+						rcData[3].raw = (packet[16] << 8) | packet[15];
+						rcData[4].raw = (packet[18] << 8) | packet[17];
+						rcData[5].raw = (packet[20] << 8) | packet[19];
+						rcData[6].raw = (packet[22] << 8) | packet[21];
+						rcData[7].raw = (packet[24] << 8) | packet[23];
 
-						if (packet[0] == FLYSKY_2A_PACKET_RC_DATA)
-							;
+						if (sendTelemetry)
 						{
-							if (sendTelemetry)
-							{
-								buildAndWriteTelemetry(packet);
-								timeTxRequest = txrx_finished_time;
-								waitTx = 1;
-								sendTelemetry = 0;
-							}
-							signalReceived = 1;
+							buildAndWriteTelemetry(packet);
+							timeTxRequest = txrx_finished_time;
+							waitTx = 1;
+							sendTelemetry = 0;
 						}
+						signalReceived = 1;
+
 						if (!waitTx)
 						{
 							A7105WriteReg_D(A7105_0F_CHANNEL, stepChannel(1));
 						}
 					}
 					break;
+				case FLYSKY_2A_PACKET_SETTINGS:	   // receiver settings
+				case FLYSKY_2A_PACKET_FS_SETTINGS: // failsafe settings
 				default:
 					break;
 				}
