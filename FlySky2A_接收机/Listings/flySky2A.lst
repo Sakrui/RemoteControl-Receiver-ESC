@@ -1,4 +1,4 @@
-C51 COMPILER V9.60.7.0   FLYSKY2A                                                          04/10/2024 17:45:32 PAGE 1   
+C51 COMPILER V9.60.7.0   FLYSKY2A                                                          04/10/2024 18:20:47 PAGE 1   
 
 
 C51 COMPILER V9.60.7.0, COMPILATION OF MODULE FLYSKY2A
@@ -18,7 +18,7 @@ line level    source
    8          /////////////////////////////////////////////////////
    9          sbit LED = P1 ^ 0;
   10          sbit KEY = P3 ^ 3;
-  11          sbit PPM_OUT = P3 ^ 0;
+  11          // sbit PPM_OUT = P3 ^ 0;
   12          
   13          // 不可更改
   14          // sbit A7105_SCK = P1^5;
@@ -28,386 +28,407 @@ line level    source
   18          
   19          sbit A7105_CS = P1 ^ 2;
   20          
-  21          /////////////////////////////////////////////////////
-  22          // 数据类型
-  23          /////////////////////////////////////////////////////
-  24          #define u8 unsigned char
-  25          #define u16 unsigned int
-  26          #define u32 unsigned long
-  27          // typedef unsigned char u8;
-  28          // typedef unsigned int u16;
-  29          // typedef unsigned long u32;
-  30          
-  31          typedef u16 tick_t;
-  32          
-  33          typedef union
-  34          {
-  35            u16 raw;
-  36            struct
-  37            {
-  38              u8 h; // 高8位
-  39              u8 l; // 低8位,51里大端模式
-  40            } parse;
-  41          } halfword_t;
-  42          
-  43          /////////////////////////////////////////////////////
-  44          // 宏
-  45          /////////////////////////////////////////////////////
-  46          // #define FOSC_M 12      //晶振频率(M)
-  47          // #define FOSC_M 11.0592     //晶振频率(M)
-  48          // #define FOSC_M 30      //晶振频率(M)
-  49          // #define FOSC_M 20      //晶振频率(M)
-  50          #define FOSC_M 24 // 晶振频率(M)
-  51          
-  52          //
-  53          #define _BIT(_bit) (1 << _bit)
-  54          #define READ_BIT(_byte, _bit) (_byte & (1 << _bit))
-C51 COMPILER V9.60.7.0   FLYSKY2A                                                          04/10/2024 17:45:32 PAGE 2   
+  21          sbit CH1 = P3 ^ 7;
+  22          sbit CH2 = P3 ^ 6;
+  23          sbit CH3 = P3 ^ 4;
+  24          sbit CH4 = P3 ^ 3;
+  25          sbit CH5 = P3 ^ 2;
+  26          sbit CH6 = P3 ^ 0;
+  27          /////////////////////////////////////////////////////
+  28          // 数据类型
+  29          /////////////////////////////////////////////////////
+  30          #define u8 unsigned char
+  31          #define u16 unsigned int
+  32          #define u32 unsigned long
+  33          // typedef unsigned char u8;
+  34          // typedef unsigned int u16;
+  35          // typedef unsigned long u32;
+  36          
+  37          typedef u16 tick_t;
+  38          
+  39          typedef union
+  40          {
+  41            u16 raw;
+  42            struct
+  43            {
+  44              u8 h; // 高8位
+  45              u8 l; // 低8位,51里大端模式
+  46            } parse;
+  47          } halfword_t;
+  48          
+  49          /////////////////////////////////////////////////////
+  50          // 宏
+  51          /////////////////////////////////////////////////////
+  52          // #define FOSC_M 12      //晶振频率(M)
+  53          // #define FOSC_M 11.0592     //晶振频率(M)
+  54          // #define FOSC_M 30      //晶振频率(M)
+C51 COMPILER V9.60.7.0   FLYSKY2A                                                          04/10/2024 18:20:47 PAGE 2   
 
-  55          #define CLR_BIT(_byte, _bit) (_byte &= ~(1 << _bit))
-  56          #define SET_BIT(_byte, _bit) (_byte |= (1 << _bit))
-  57          #define gpio_setMode_IO(_port, _pin) \
-  58            do                               \
-  59            {                                \
-  60              CLR_BIT(P##_port##M0, _pin); \
-  61              CLR_BIT(P##_port##M1, _pin); \
-  62            } while (0) // 准双向口
-  63          #define gpio_setMode_PP(_port, _pin) \
-  64            do                               \
-  65            {                                \
-  66              SET_BIT(P##_port##M0, _pin); \
-  67              CLR_BIT(P##_port##M1, _pin); \
-  68            } while (0) // 推挽输出
-  69          #define gpio_setMode_FL(_port, _pin) \
-  70            do                               \
-  71            {                                \
-  72              CLR_BIT(P##_port##M0, _pin); \
-  73              SET_BIT(P##_port##M1, _pin); \
-  74            } while (0) // 高阻输入
-  75          #define gpio_setMode_OD(_port, _pin) \
+  55          // #define FOSC_M 20      //晶振频率(M)
+  56          #define FOSC_M 24 // 晶振频率(M)
+  57          
+  58          typedef enum
+  59          {
+  60            CH1_PWM = 1,
+  61            CH2_PWM = 1,
+  62            CH1_SW = 0,
+  63            CH2_SW = 0,
+  64            CH3_SW = 0,
+  65            CH4_SW = 0,
+  66            CH5_SW = 0,
+  67            CH6_SW = 0,
+  68          } CH_Ctrl;
+  69          
+  70          //
+  71          #define _BIT(_bit) (1 << _bit)
+  72          #define READ_BIT(_byte, _bit) (_byte & (1 << _bit))
+  73          #define CLR_BIT(_byte, _bit) (_byte &= ~(1 << _bit))
+  74          #define SET_BIT(_byte, _bit) (_byte |= (1 << _bit))
+  75          #define gpio_setMode_IO(_port, _pin) \
   76            do                               \
   77            {                                \
-  78              SET_BIT(P##_port##M0, _pin); \
-  79              SET_BIT(P##_port##M1, _pin); \
-  80            } while (0) // 开漏输入
-  81          
-  82          /////////////////////////////////////////////////////
-  83          // 数据类型
-  84          /////////////////////////////////////////////////////
-  85          /*****************A7105*********************/
-  86          
-  87          /* Register addresses */
-  88          typedef enum
-  89          {
-  90            A7105_00_MODE = 0x00,
-  91            A7105_01_MODE_CONTROL = 0x01,
-  92            A7105_02_CALC = 0x02,
-  93            A7105_03_FIFOI = 0x03,
-  94            A7105_04_FIFOII = 0x04,
-  95            A7105_05_FIFO_DATA = 0x05,
-  96            A7105_06_ID_DATA = 0x06,
-  97            A7105_07_RC_OSC_I = 0x07,
-  98            A7105_08_RC_OSC_II = 0x08,
-  99            A7105_09_RC_OSC_III = 0x09,
- 100            A7105_0A_CK0_PIN = 0x0A,
- 101            A7105_0B_GPIO1_PIN_I = 0x0B,
- 102            A7105_0C_GPIO2_PIN_II = 0x0C,
- 103            A7105_0D_CLOCK = 0x0D,
- 104            A7105_0E_DATA_RATE = 0x0E,
- 105            A7105_0F_PLL_I = 0x0F,
- 106            A7105_0F_CHANNEL = 0x0F,
- 107            A7105_10_PLL_II = 0x10,
- 108            A7105_11_PLL_III = 0x11,
- 109            A7105_12_PLL_IV = 0x12,
- 110            A7105_13_PLL_V = 0x13,
- 111            A7105_14_TX_I = 0x14,
- 112            A7105_15_TX_II = 0x15,
- 113            A7105_16_DELAY_I = 0x16,
- 114            A7105_17_DELAY_II = 0x17,
- 115            A7105_18_RX = 0x18,
- 116            A7105_19_RX_GAIN_I = 0x19,
-C51 COMPILER V9.60.7.0   FLYSKY2A                                                          04/10/2024 17:45:32 PAGE 3   
+  78              CLR_BIT(P##_port##M0, _pin); \
+  79              CLR_BIT(P##_port##M1, _pin); \
+  80            } while (0) // 准双向口
+  81          #define gpio_setMode_PP(_port, _pin) \
+  82            do                               \
+  83            {                                \
+  84              SET_BIT(P##_port##M0, _pin); \
+  85              CLR_BIT(P##_port##M1, _pin); \
+  86            } while (0) // 推挽输出
+  87          #define gpio_setMode_FL(_port, _pin) \
+  88            do                               \
+  89            {                                \
+  90              CLR_BIT(P##_port##M0, _pin); \
+  91              SET_BIT(P##_port##M1, _pin); \
+  92            } while (0) // 高阻输入
+  93          #define gpio_setMode_OD(_port, _pin) \
+  94            do                               \
+  95            {                                \
+  96              SET_BIT(P##_port##M0, _pin); \
+  97              SET_BIT(P##_port##M1, _pin); \
+  98            } while (0) // 开漏输入
+  99          
+ 100          /////////////////////////////////////////////////////
+ 101          // 数据类型
+ 102          /////////////////////////////////////////////////////
+ 103          /*****************A7105*********************/
+ 104          
+ 105          /* Register addresses */
+ 106          typedef enum
+ 107          {
+ 108            A7105_00_MODE = 0x00,
+ 109            A7105_01_MODE_CONTROL = 0x01,
+ 110            A7105_02_CALC = 0x02,
+ 111            A7105_03_FIFOI = 0x03,
+ 112            A7105_04_FIFOII = 0x04,
+ 113            A7105_05_FIFO_DATA = 0x05,
+ 114            A7105_06_ID_DATA = 0x06,
+ 115            A7105_07_RC_OSC_I = 0x07,
+ 116            A7105_08_RC_OSC_II = 0x08,
+C51 COMPILER V9.60.7.0   FLYSKY2A                                                          04/10/2024 18:20:47 PAGE 3   
 
- 117            A7105_1A_RX_GAIN_II = 0x1A,
- 118            A7105_1B_RX_GAIN_III = 0x1B,
- 119            A7105_1C_RX_GAIN_IV = 0x1C,
- 120            A7105_1D_RSSI_THOLD = 0x1D,
- 121            A7105_1E_ADC = 0x1E,
- 122            A7105_1F_CODE_I = 0x1F,
- 123            A7105_20_CODE_II = 0x20,
- 124            A7105_21_CODE_III = 0x21,
- 125            A7105_22_IF_CALIB_I = 0x22,
- 126            A7105_23_IF_CALIB_II = 0x23,
- 127            A7105_24_VCO_CURCAL = 0x24,
- 128            A7105_25_VCO_SBCAL_I = 0x25,
- 129            A7105_26_VCO_SBCAL_II = 0x26,
- 130            A7105_27_BATTERY_DET = 0x27,
- 131            A7105_28_TX_TEST = 0x28,
- 132            A7105_29_RX_DEM_TEST_I = 0x29,
- 133            A7105_2A_RX_DEM_TEST_II = 0x2A,
- 134            A7105_2B_CPC = 0x2B,
- 135            A7105_2C_XTAL_TEST = 0x2C,
- 136            A7105_2D_PLL_TEST = 0x2D,
- 137            A7105_2E_VCO_TEST_I = 0x2E,
- 138            A7105_2F_VCO_TEST_II = 0x2F,
- 139            A7105_30_IFAT = 0x30,
- 140            A7105_31_RSCALE = 0x31,
- 141            A7105_32_FILTER_TEST = 0x32,
- 142          } A7105_REG_t;
- 143          
- 144          /* Register: A7105_00_MODE */
- 145          typedef enum
- 146          {
- 147            A7105_MODE_6_FECF = 0x40,  // [0]: FEC pass. [1]: FEC error. (FECF is read only, it is updated internally
+ 117            A7105_09_RC_OSC_III = 0x09,
+ 118            A7105_0A_CK0_PIN = 0x0A,
+ 119            A7105_0B_GPIO1_PIN_I = 0x0B,
+ 120            A7105_0C_GPIO2_PIN_II = 0x0C,
+ 121            A7105_0D_CLOCK = 0x0D,
+ 122            A7105_0E_DATA_RATE = 0x0E,
+ 123            A7105_0F_PLL_I = 0x0F,
+ 124            A7105_0F_CHANNEL = 0x0F,
+ 125            A7105_10_PLL_II = 0x10,
+ 126            A7105_11_PLL_III = 0x11,
+ 127            A7105_12_PLL_IV = 0x12,
+ 128            A7105_13_PLL_V = 0x13,
+ 129            A7105_14_TX_I = 0x14,
+ 130            A7105_15_TX_II = 0x15,
+ 131            A7105_16_DELAY_I = 0x16,
+ 132            A7105_17_DELAY_II = 0x17,
+ 133            A7105_18_RX = 0x18,
+ 134            A7105_19_RX_GAIN_I = 0x19,
+ 135            A7105_1A_RX_GAIN_II = 0x1A,
+ 136            A7105_1B_RX_GAIN_III = 0x1B,
+ 137            A7105_1C_RX_GAIN_IV = 0x1C,
+ 138            A7105_1D_RSSI_THOLD = 0x1D,
+ 139            A7105_1E_ADC = 0x1E,
+ 140            A7105_1F_CODE_I = 0x1F,
+ 141            A7105_20_CODE_II = 0x20,
+ 142            A7105_21_CODE_III = 0x21,
+ 143            A7105_22_IF_CALIB_I = 0x22,
+ 144            A7105_23_IF_CALIB_II = 0x23,
+ 145            A7105_24_VCO_CURCAL = 0x24,
+ 146            A7105_25_VCO_SBCAL_I = 0x25,
+ 147            A7105_26_VCO_SBCAL_II = 0x26,
+ 148            A7105_27_BATTERY_DET = 0x27,
+ 149            A7105_28_TX_TEST = 0x28,
+ 150            A7105_29_RX_DEM_TEST_I = 0x29,
+ 151            A7105_2A_RX_DEM_TEST_II = 0x2A,
+ 152            A7105_2B_CPC = 0x2B,
+ 153            A7105_2C_XTAL_TEST = 0x2C,
+ 154            A7105_2D_PLL_TEST = 0x2D,
+ 155            A7105_2E_VCO_TEST_I = 0x2E,
+ 156            A7105_2F_VCO_TEST_II = 0x2F,
+ 157            A7105_30_IFAT = 0x30,
+ 158            A7105_31_RSCALE = 0x31,
+ 159            A7105_32_FILTER_TEST = 0x32,
+ 160          } A7105_REG_t;
+ 161          
+ 162          /* Register: A7105_00_MODE */
+ 163          typedef enum
+ 164          {
+ 165            A7105_MODE_6_FECF = 0x40,  // [0]: FEC pass. [1]: FEC error. (FECF is read only, it is updated internally
              - while receiving every packet.)
- 148            A7105_MODE_5_CRCF = 0x20,  // [0]: CRC pass. [1]: CRC error. (CRCF is read only, it is updated internally
+ 166            A7105_MODE_5_CRCF = 0x20,  // [0]: CRC pass. [1]: CRC error. (CRCF is read only, it is updated internally
              - while receiving every packet.)
- 149            A7105_MODE_4_CER = 0x10,   // [0]: RF chip is disabled. [1]: RF chip is enabled.
- 150            A7105_MODE_3_XER = 0x08,   // [0]: Crystal oscillator is disabled. [1]: Crystal oscillator is enabled.
- 151            A7105_MODE_2_PLLER = 0x04, // [0]: PLL is disabled. [1]: PLL is enabled.
- 152            A7105_MODE_1_TRSR = 0x02,  // [0]: RX state. [1]: TX state. Serviceable if TRER=1 (TRX is enable).
- 153            A7105_MODE_0_TRER = 0x01,  // [0]: TRX is disabled. [1]: TRX is enabled.
- 154          } A7105_00_MODE_t;
- 155          
- 156          /*  A7105 states for strobe */
- 157          typedef enum
- 158          {
- 159            A7105_Read = 0x40,
- 160            A7105_SLEEP = 0x80,
- 161            A7105_IDLE = 0x90,
- 162            A7105_STANDBY = 0xA0,
- 163            A7105_PLL = 0xB0,
- 164            A7105_RX = 0xC0,
- 165            A7105_TX = 0xD0,
- 166            A7105_RST_WRPTR = 0xE0,
- 167            A7105_RST_RDPTR = 0xF0
- 168          } A7105_state_t;
- 169          
- 170          /*****************flySky2A*********************/
- 171          typedef struct
- 172          {
- 173            u8 type;
- 174            u8 number;
- 175            u8 valueL;
- 176            u8 valueH;
-C51 COMPILER V9.60.7.0   FLYSKY2A                                                          04/10/2024 17:45:32 PAGE 4   
+ 167            A7105_MODE_4_CER = 0x10,   // [0]: RF chip is disabled. [1]: RF chip is enabled.
+ 168            A7105_MODE_3_XER = 0x08,   // [0]: Crystal oscillator is disabled. [1]: Crystal oscillator is enabled.
+ 169            A7105_MODE_2_PLLER = 0x04, // [0]: PLL is disabled. [1]: PLL is enabled.
+ 170            A7105_MODE_1_TRSR = 0x02,  // [0]: RX state. [1]: TX state. Serviceable if TRER=1 (TRX is enable).
+ 171            A7105_MODE_0_TRER = 0x01,  // [0]: TRX is disabled. [1]: TRX is enabled.
+ 172          } A7105_00_MODE_t;
+ 173          
+ 174          /*  A7105 states for strobe */
+ 175          typedef enum
+ 176          {
+C51 COMPILER V9.60.7.0   FLYSKY2A                                                          04/10/2024 18:20:47 PAGE 4   
 
- 177          } FS_2A_Sens_t;
- 178          
- 179          typedef struct
- 180          {
- 181            u8 type;
- 182            u32 TxID;
- 183            u32 RxID;
- 184            FS_2A_Sens_t sens[7];
- 185          } FS_2A_TelemetryPaket_t;
- 186          
- 187          typedef struct
- 188          {
- 189            u8 type;        // 1
- 190            u32 TxID;       // 5
- 191            u32 RxID;       // 9
- 192            u8 state;       // 10
- 193            u8 reserved1;     // 11
- 194            u8 RF_ChannelMap[16]; //
- 195            u8 reserved2[10];
- 196          } FS_2A_BindPaket_t;
- 197          
- 198          typedef struct
- 199          {
- 200            u8 type;  // 1
- 201            u32 TxID; // 5
- 202            u32 RxID; // 9
- 203            u8 dat[28];
- 204          } FS_2A_RcDataPaket_t;
- 205          
- 206          typedef struct
- 207          {
- 208            u8 type;
- 209            u32 TxID;
- 210            u8 dat[16];
- 211          } FS_RcDataPaket_t;
- 212          
- 213          enum
- 214          {
- 215            SENSOR_INT_V = 0x00,
- 216            SENSOR_TEMP = 0x01,
- 217            SENSOR_MOT_RPM = 0x02,
- 218            SENSOR_EXT_V = 0x03,
- 219            SENSOR_RSSI = 0xFC,
- 220            SENSOR_ERR_RATE = 0xFE
- 221          };
- 222          
- 223          typedef enum
- 224          {
- 225            FLYSKY_2A_PACKET_RC_DATA = 0x58,
- 226            FLYSKY_2A_PACKET_BIND1 = 0xBB,
- 227            FLYSKY_2A_PACKET_BIND2 = 0xBC,
- 228            FLYSKY_2A_PACKET_FS_SETTINGS = 0x56,
- 229            FLYSKY_2A_PACKET_SETTINGS = 0xAA,
- 230            FLYSKY_2A_PACKET_TELEMETRY = 0xAA,
- 231            FLYSKY_PACKET_RC_DATA = 0x55,
- 232            FLYSKY_PACKET_BIND = 0xAA
- 233          } FS_2A_PacketType_t;
- 234          
- 235          typedef struct
- 236          {
- 237            tick_t packet;
- 238            tick_t firstPacket;
-C51 COMPILER V9.60.7.0   FLYSKY2A                                                          04/10/2024 17:45:32 PAGE 5   
+ 177            A7105_Read = 0x40,
+ 178            A7105_SLEEP = 0x80,
+ 179            A7105_IDLE = 0x90,
+ 180            A7105_STANDBY = 0xA0,
+ 181            A7105_PLL = 0xB0,
+ 182            A7105_RX = 0xC0,
+ 183            A7105_TX = 0xD0,
+ 184            A7105_RST_WRPTR = 0xE0,
+ 185            A7105_RST_RDPTR = 0xF0
+ 186          } A7105_state_t;
+ 187          
+ 188          /*****************flySky2A*********************/
+ 189          typedef struct
+ 190          {
+ 191            u8 type;
+ 192            u8 number;
+ 193            u8 valueL;
+ 194            u8 valueH;
+ 195          } FS_2A_Sens_t;
+ 196          
+ 197          typedef struct
+ 198          {
+ 199            u8 type;
+ 200            u32 TxID;
+ 201            u32 RxID;
+ 202            FS_2A_Sens_t sens[7];
+ 203          } FS_2A_TelemetryPaket_t;
+ 204          
+ 205          typedef struct
+ 206          {
+ 207            u8 type;        // 1
+ 208            u32 TxID;       // 5
+ 209            u32 RxID;       // 9
+ 210            u8 state;       // 10
+ 211            u8 reserved1;     // 11
+ 212            u8 RF_ChannelMap[16]; //
+ 213            u8 reserved2[10];
+ 214          } FS_2A_BindPaket_t;
+ 215          
+ 216          typedef struct
+ 217          {
+ 218            u8 type;  // 1
+ 219            u32 TxID; // 5
+ 220            u32 RxID; // 9
+ 221            u8 dat[28];
+ 222          } FS_2A_RcDataPaket_t;
+ 223          
+ 224          typedef struct
+ 225          {
+ 226            u8 type;
+ 227            u32 TxID;
+ 228            u8 dat[16];
+ 229          } FS_RcDataPaket_t;
+ 230          
+ 231          enum
+ 232          {
+ 233            SENSOR_INT_V = 0x00,
+ 234            SENSOR_TEMP = 0x01,
+ 235            SENSOR_MOT_RPM = 0x02,
+ 236            SENSOR_EXT_V = 0x03,
+ 237            SENSOR_RSSI = 0xFC,
+ 238            SENSOR_ERR_RATE = 0xFE
+C51 COMPILER V9.60.7.0   FLYSKY2A                                                          04/10/2024 18:20:47 PAGE 5   
 
- 239            tick_t syncPacket;
- 240            tick_t telemetry;
- 241          } timings_t;
- 242          
- 243          /////////////////////////////////////////////////////
- 244          // 变量
- 245          /////////////////////////////////////////////////////
- 246          #define ID_ADDR_RAM 0xF1
- 247          
- 248          #define FS_2A_PAYLOAD_SIZE 37
- 249          #define FS_2A_FREQ_CHANNEL_COUNT 16
- 250          #define FS_2A_CH_COUNT_MAX 14
- 251          #define FS_2A_CH_COUNT 8
+ 239          };
+ 240          
+ 241          typedef enum
+ 242          {
+ 243            FLYSKY_2A_PACKET_RC_DATA = 0x58,
+ 244            FLYSKY_2A_PACKET_BIND1 = 0xBB,
+ 245            FLYSKY_2A_PACKET_BIND2 = 0xBC,
+ 246            FLYSKY_2A_PACKET_FS_SETTINGS = 0x56,
+ 247            FLYSKY_2A_PACKET_SETTINGS = 0xAA,
+ 248            FLYSKY_2A_PACKET_TELEMETRY = 0xAA,
+ 249            FLYSKY_PACKET_RC_DATA = 0x55,
+ 250            FLYSKY_PACKET_BIND = 0xAA
+ 251          } FS_2A_PacketType_t;
  252          
- 253          #define TX_DELAY (500 * 2)
- 254          
- 255          /*********A7105****************/
- 256          
- 257          #define A7105_ID 0x5475C52A
- 258          code u8 FS_2A_Regs[] = {
- 259            0xff, 0x62, 0x00, 0x25, 0x00, 0xff, 0xff, 0x00,
- 260            0x00, 0x00, 0x00, 0x01, 0x19, 0x05, 0x00, 0x50, // GIO1/GIO2 0x01/0x19
- 261            0x9e, 0x4b, 0x00, 0x02, 0x16, 0x2b, 0x12, 0x4f,
- 262            0x62, 0x80, 0xff, 0xff, 0x2a, 0x32, 0xc3, 0x1f,
- 263            0x1e, 0xff, 0x00, 0xff, 0x00, 0x00, 0x3b, 0x00,
- 264            0x17, 0x47, 0x80, 0x03, 0x01, 0x45, 0x18, 0x00,
- 265            0x01, 0x0f};
- 266          
- 267          // code timings_t flySky2ATimings = {3850, 4850, 5775, 57000};
- 268          
- 269          // 对频参数
- 270          data u32 TxID;
- 271          data u32 RxID;
- 272          code u8 RF_BindChannels[] = {0x0D, 0x8C};
- 273          data u8 RF_ChannelMap[FS_2A_FREQ_CHANNEL_COUNT];
- 274          data u8 packet[FS_2A_PAYLOAD_SIZE];
- 275          // 通道数据,1000-2000
- 276          //[173->998],[1812->2012],[993->1500]
- 277          halfword_t rcData[FS_2A_CH_COUNT] = {
- 278            1500, 1500, 1000, 1500,
- 279            1000, 1000, 1000, 1000};
- 280          
- 281          bit sbus_busy = 0;
- 282          data u8 sbus_cnt = 0;
- 283          u8 sbus_buffer[22]; // 22个通道数据
- 284          halfword_t sbusData[FS_2A_CH_COUNT];
- 285          data tick_t timeLastSBUSPacket;
+ 253          typedef struct
+ 254          {
+ 255            tick_t packet;
+ 256            tick_t firstPacket;
+ 257            tick_t syncPacket;
+ 258            tick_t telemetry;
+ 259          } timings_t;
+ 260          
+ 261          /////////////////////////////////////////////////////
+ 262          // 变量
+ 263          /////////////////////////////////////////////////////
+ 264          #define ID_ADDR_RAM 0xF1
+ 265          
+ 266          #define FS_2A_PAYLOAD_SIZE 37
+ 267          #define FS_2A_FREQ_CHANNEL_COUNT 16
+ 268          #define FS_2A_CH_COUNT_MAX 14
+ 269          #define FS_2A_CH_COUNT 8
+ 270          
+ 271          #define TX_DELAY (500 * 2)
+ 272          
+ 273          /*********A7105****************/
+ 274          
+ 275          #define A7105_ID 0x5475C52A
+ 276          code u8 FS_2A_Regs[] = {
+ 277            0xff, 0x62, 0x00, 0x25, 0x00, 0xff, 0xff, 0x00,
+ 278            0x00, 0x00, 0x00, 0x01, 0x19, 0x05, 0x00, 0x50, // GIO1/GIO2 0x01/0x19
+ 279            0x9e, 0x4b, 0x00, 0x02, 0x16, 0x2b, 0x12, 0x4f,
+ 280            0x62, 0x80, 0xff, 0xff, 0x2a, 0x32, 0xc3, 0x1f,
+ 281            0x1e, 0xff, 0x00, 0xff, 0x00, 0x00, 0x3b, 0x00,
+ 282            0x17, 0x47, 0x80, 0x03, 0x01, 0x45, 0x18, 0x00,
+ 283            0x01, 0x0f};
+ 284          
+ 285          // code timings_t flySky2ATimings = {3850, 4850, 5775, 57000};
  286          
- 287          data u8 cnt33ms = 0;   // 32.768ms
- 288          data u8 cnt33ms_led = 0; // 32.768ms
- 289          
- 290          bit restart;
- 291          data u8 timeBindRequest = 0;
- 292          
- 293          data tick_t timeout = 0;    // 下个包的超时时间
- 294          data tick_t timeLastPacket = 0; // 上一次收到包的时间
- 295          data u8 countTimeout = 0;   // 接收超时次数
- 296          data u8 countPacket = 0;    // 接收包计数
- 297          
- 298          data u8 modeReg;
- 299          bit waitTx = 0;        // 等待发送
- 300          data tick_t timeTxRequest; // 请求发送的时间
-C51 COMPILER V9.60.7.0   FLYSKY2A                                                          04/10/2024 17:45:32 PAGE 6   
+ 287          // 对频参数
+ 288          data u32 TxID;
+ 289          data u32 RxID;
+ 290          code u8 RF_BindChannels[] = {0x0D, 0x8C};
+ 291          data u8 RF_ChannelMap[FS_2A_FREQ_CHANNEL_COUNT];
+ 292          data u8 packet[FS_2A_PAYLOAD_SIZE];
+ 293          // 通道数据,1000-2000
+ 294          //[173->998],[1812->2012],[993->1500]
+ 295          halfword_t rcData[FS_2A_CH_COUNT] = {
+ 296            1500, 1500, 1000, 1500,
+ 297            1000, 1000, 1000, 1000};
+ 298          
+ 299          bit sbus_busy = 0;
+ 300          data u8 sbus_cnt = 0;
+C51 COMPILER V9.60.7.0   FLYSKY2A                                                          04/10/2024 18:20:47 PAGE 6   
 
- 301          
- 302          bit sendTelemetry = 0; // 发送回传包请求
- 303          
- 304          data u8 errorRate = 0; // 误码率
- 305          // data u16 rssi_dBm = 0;       //
- 306          
- 307          data tick_t txrx_finished_time;
- 308          // bit txrx_finished = 0;
- 309          
- 310          data u8 adc_voltage = 0;
- 311          
- 312          data u8 cntLastCal = 0;
+ 301          u8 sbus_buffer[22]; // 22个通道数据
+ 302          halfword_t sbusData[FS_2A_CH_COUNT];
+ 303          data tick_t timeLastSBUSPacket;
+ 304          
+ 305          data u8 cnt33ms = 0;   // 32.768ms
+ 306          data u8 cnt33ms_led = 0; // 32.768ms
+ 307          
+ 308          data u8 PWM_cnt;
+ 309          data u16 temp;
+ 310          
+ 311          bit restart;
+ 312          data u8 timeBindRequest = 0;
  313          
- 314          /////////////////////////////////////////////////////
- 315          // common
- 316          /////////////////////////////////////////////////////
- 317          void Delay500ms() //@24.000MHz
- 318          {
- 319   1        u8 i, j, k;
- 320   1      
- 321   1        _nop_();
- 322   1        _nop_();
- 323   1        i = 46;
- 324   1        j = 153;
- 325   1        k = 245;
- 326   1        do
- 327   1        {
- 328   2          do
- 329   2          {
- 330   3            while (--k)
- 331   3              ;
- 332   3          } while (--j);
- 333   2        } while (--i);
- 334   1      }
- 335          
- 336          void Delay100ms() //@24.000MHz
- 337          {
- 338   1        u8 i, j, k;
- 339   1      
- 340   1        _nop_();
- 341   1        _nop_();
- 342   1        i = 10;
- 343   1        j = 31;
- 344   1        k = 147;
- 345   1        do
- 346   1        {
- 347   2          do
- 348   2          {
- 349   3            while (--k)
- 350   3              ;
- 351   3          } while (--j);
- 352   2        } while (--i);
- 353   1      }
- 354          
- 355          tick_t micros()
- 356          {
- 357   1        register u8 th;
- 358   1        register u8 tl;
- 359   1        do
- 360   1        {
- 361   2          th = CH;
- 362   2          tl = CL;
-C51 COMPILER V9.60.7.0   FLYSKY2A                                                          04/10/2024 17:45:32 PAGE 7   
+ 314          data tick_t timeout = 0;    // 下个包的超时时间
+ 315          data tick_t timeLastPacket = 0; // 上一次收到包的时间
+ 316          data u8 countTimeout = 0;   // 接收超时次数
+ 317          data u8 countPacket = 0;    // 接收包计数
+ 318          
+ 319          data u8 modeReg;
+ 320          bit waitTx = 0;        // 等待发送
+ 321          data tick_t timeTxRequest; // 请求发送的时间
+ 322          
+ 323          bit sendTelemetry = 0; // 发送回传包请求
+ 324          
+ 325          data u8 errorRate = 0; // 误码率
+ 326          // data u16 rssi_dBm = 0;       //
+ 327          
+ 328          data tick_t txrx_finished_time;
+ 329          // bit txrx_finished = 0;
+ 330          
+ 331          data u8 adc_voltage = 0;
+ 332          
+ 333          data u8 cntLastCal = 0;
+ 334          
+ 335          /////////////////////////////////////////////////////
+ 336          // common
+ 337          /////////////////////////////////////////////////////
+ 338          void Delay500ms() //@24.000MHz
+ 339          {
+ 340   1        u8 i, j, k;
+ 341   1      
+ 342   1        _nop_();
+ 343   1        _nop_();
+ 344   1        i = 46;
+ 345   1        j = 153;
+ 346   1        k = 245;
+ 347   1        do
+ 348   1        {
+ 349   2          do
+ 350   2          {
+ 351   3            while (--k)
+ 352   3              ;
+ 353   3          } while (--j);
+ 354   2        } while (--i);
+ 355   1      }
+ 356          
+ 357          void Delay100ms() //@24.000MHz
+ 358          {
+ 359   1        u8 i, j, k;
+ 360   1      
+ 361   1        _nop_();
+ 362   1        _nop_();
+C51 COMPILER V9.60.7.0   FLYSKY2A                                                          04/10/2024 18:20:47 PAGE 7   
 
- 363   2        } while (th != CH);
- 364   1        return (((tick_t)th << 8) + tl);
- 365   1      }
- 366          
- 367          #define LED_flash() \
- 368            LED = 0;        \
- 369            Delay100ms();   \
- 370            LED = 1;        \
- 371            Delay100ms();   \
- 372                              \
- 373            LED = 0;        \
- 374            Delay100ms();   \
- 375            LED = 1;        \
- 376                              \
- 377            Delay500ms();   \
- 378            Delay500ms();
- 379          
- 380          /*********************EEPROM**************************/
- 381          // 每个扇区512字节
- 382          // STC15W408AS:   10个扇区,0000H-13FFH
- 383          // IAP15W408AS:   16个扇区,0000H-1FFFH
- 384          // IAP15W4K61S4:  122个扇区,0000H-F3FFH
- 385          
- 386          #if FOSC_M < 2
+ 363   1        i = 10;
+ 364   1        j = 31;
+ 365   1        k = 147;
+ 366   1        do
+ 367   1        {
+ 368   2          do
+ 369   2          {
+ 370   3            while (--k)
+ 371   3              ;
+ 372   3          } while (--j);
+ 373   2        } while (--i);
+ 374   1      }
+ 375          
+ 376          tick_t micros()
+ 377          {
+ 378   1        register u8 th;
+ 379   1        register u8 tl;
+ 380   1        do
+ 381   1        {
+ 382   2          th = CH;
+ 383   2          tl = CL;
+ 384   2        } while (th != CH);
+ 385   1        return (((tick_t)th << 8) + tl);
+ 386   1      }
+ 387          
+ 388          #define LED_flash() \
+ 389            LED = 0;        \
+ 390            Delay100ms();   \
+ 391            LED = 1;        \
+ 392            Delay100ms();   \
+ 393                              \
+ 394            LED = 0;        \
+ 395            Delay100ms();   \
+ 396            LED = 1;        \
+ 397                              \
+ 398            Delay500ms();   \
+ 399            Delay500ms();
+ 400          
+ 401          /*********************EEPROM**************************/
+ 402          // 每个扇区512字节
+ 403          // STC15W408AS:   10个扇区,0000H-13FFH
+ 404          // IAP15W408AS:   16个扇区,0000H-1FFFH
+ 405          // IAP15W4K61S4:  122个扇区,0000H-F3FFH
+ 406          
+ 407          #if FOSC_M < 2
               #define IAP_EN 0x87 // SYSCLK>=1 MHz
               #elif FOSC_M < 3
               #define IAP_EN 0x86 // SYSCLK>=2 MHz
@@ -420,783 +441,979 @@ line level    source
               #elif FOSC_M < 24
               #define IAP_EN 0x82 // SYSCLK>=20 MHz
               #elif FOSC_M < 30
- 399          #define IAP_EN 0x81 // SYSCLK>=24 MHz
- 400          #else
+ 420          #define IAP_EN 0x81 // SYSCLK>=24 MHz
+ 421          #else
               #define IAP_EN 0x80 // SYSCLK>=30 MHz
               #endif
- 403          
- 404          #define CMD_Idle 0    // 空闲模式
- 405          #define CMD_Read 1    // 字节读取
- 406          #define CMD_Program 2 // 字节编程
- 407          #define CMD_Erase 3   // 扇区擦除
- 408          
- 409          #define EEPROM_SectorSize 512      // 扇区大小,删除时会删除整个扇区
- 410          #define Address0 0 * EEPROM_SectorSize // 用于EEPROM的起始地址
- 411          
- 412          void IAP_Idle()
- 413          {
- 414   1        IAP_CONTR = CMD_Idle; // 关闭IAP功能
- 415   1        IAP_CMD = 0;
- 416   1        IAP_TRIG = 0;
- 417   1        IAP_ADDRH = 0x80;
- 418   1        IAP_ADDRL = 0;
- 419   1      }
- 420          void EEPROM_clear(u16 address)
- 421          {
- 422   1        IAP_CONTR = IAP_EN;     // 使能IAP
- 423   1        IAP_CMD = CMD_Erase;    // 设置IAP命令
- 424   1        IAP_ADDRL = address;    // 设置IAP低地址
-C51 COMPILER V9.60.7.0   FLYSKY2A                                                          04/10/2024 17:45:32 PAGE 8   
+ 424          
+C51 COMPILER V9.60.7.0   FLYSKY2A                                                          04/10/2024 18:20:47 PAGE 8   
 
- 425   1        IAP_ADDRH = address >> 8; // 设置IAP高地址
- 426   1        IAP_TRIG = 0x5a;      // 写触发命令(0x5a)
- 427   1        IAP_TRIG = 0xa5;      // 写触发命令(0xa5)
- 428   1        _nop_();          // 等待ISP/IAP/EEPROM操作完成
- 429   1        IAP_Idle();
- 430   1      }
- 431          
- 432          void EEPROM_write_byte(u16 address, u8 byte)
- 433          {
- 434   1        IAP_CONTR = IAP_EN;
- 435   1        IAP_CMD = CMD_Program;
- 436   1        IAP_ADDRL = address;
- 437   1        IAP_ADDRH = address >> 8;
- 438   1        IAP_DATA = byte;
- 439   1        IAP_TRIG = 0x5a;
- 440   1        IAP_TRIG = 0xa5;
- 441   1        _nop_();
- 442   1        IAP_Idle();
- 443   1      }
- 444          
- 445          u8 EEPROM_read_byte(u16 address)
- 446          {
- 447   1        IAP_CONTR = IAP_EN;
- 448   1        IAP_CMD = CMD_Read;
- 449   1        IAP_ADDRL = address;
- 450   1        IAP_ADDRH = address >> 8;
- 451   1        IAP_TRIG = 0x5a;
- 452   1        IAP_TRIG = 0xa5;
- 453   1        _nop_();
- 454   1        IAP_Idle();
- 455   1        return IAP_DATA;
- 456   1      }
- 457          
- 458          void EEPROM_write(u16 address, const u8 *buffer, u16 lengh)
- 459          {
- 460   1        while (lengh--)
- 461   1          EEPROM_write_byte(address++, *buffer++);
- 462   1      }
- 463          
- 464          void EEPROM_read(u16 address, u8 *buffer, u16 lengh)
- 465          {
- 466   1        while (lengh--)
- 467   1          *buffer++ = EEPROM_read_byte(address++);
- 468   1      }
- 469          
- 470          // addr为扇区首地址
- 471          // void EEPROM_eraseSector(u16 addr, u16 len)
- 472          // {
- 473          //  u8 num = (len + EEPROM_SectorSize - 1) / EEPROM_SectorSize;
- 474          //  while (num--)
- 475          //  {
- 476          //    EEPROM_clear(addr);
- 477          //    addr += EEPROM_SectorSize;
- 478          //  }
- 479          // }
- 480          
- 481          /*********************SPI**************************/
- 482          // 定义寄存器位
- 483          // SPCTL
- 484          #define SSIG 0x80 // SPCTL.7
- 485          #define SPEN 0x40 // SPCTL.6
- 486          #define DORD 0x20 // [1]:LSB低位先行, [0]:MSB高位先行
-C51 COMPILER V9.60.7.0   FLYSKY2A                                                          04/10/2024 17:45:32 PAGE 9   
+ 425          #define CMD_Idle 0    // 空闲模式
+ 426          #define CMD_Read 1    // 字节读取
+ 427          #define CMD_Program 2 // 字节编程
+ 428          #define CMD_Erase 3   // 扇区擦除
+ 429          
+ 430          #define EEPROM_SectorSize 512      // 扇区大小,删除时会删除整个扇区
+ 431          #define Address0 0 * EEPROM_SectorSize // 用于EEPROM的起始地址
+ 432          
+ 433          void IAP_Idle()
+ 434          {
+ 435   1        IAP_CONTR = CMD_Idle; // 关闭IAP功能
+ 436   1        IAP_CMD = 0;
+ 437   1        IAP_TRIG = 0;
+ 438   1        IAP_ADDRH = 0x80;
+ 439   1        IAP_ADDRL = 0;
+ 440   1      }
+ 441          void EEPROM_clear(u16 address)
+ 442          {
+ 443   1        IAP_CONTR = IAP_EN;     // 使能IAP
+ 444   1        IAP_CMD = CMD_Erase;    // 设置IAP命令
+ 445   1        IAP_ADDRL = address;    // 设置IAP低地址
+ 446   1        IAP_ADDRH = address >> 8; // 设置IAP高地址
+ 447   1        IAP_TRIG = 0x5a;      // 写触发命令(0x5a)
+ 448   1        IAP_TRIG = 0xa5;      // 写触发命令(0xa5)
+ 449   1        _nop_();          // 等待ISP/IAP/EEPROM操作完成
+ 450   1        IAP_Idle();
+ 451   1      }
+ 452          
+ 453          void EEPROM_write_byte(u16 address, u8 byte)
+ 454          {
+ 455   1        IAP_CONTR = IAP_EN;
+ 456   1        IAP_CMD = CMD_Program;
+ 457   1        IAP_ADDRL = address;
+ 458   1        IAP_ADDRH = address >> 8;
+ 459   1        IAP_DATA = byte;
+ 460   1        IAP_TRIG = 0x5a;
+ 461   1        IAP_TRIG = 0xa5;
+ 462   1        _nop_();
+ 463   1        IAP_Idle();
+ 464   1      }
+ 465          
+ 466          u8 EEPROM_read_byte(u16 address)
+ 467          {
+ 468   1        IAP_CONTR = IAP_EN;
+ 469   1        IAP_CMD = CMD_Read;
+ 470   1        IAP_ADDRL = address;
+ 471   1        IAP_ADDRH = address >> 8;
+ 472   1        IAP_TRIG = 0x5a;
+ 473   1        IAP_TRIG = 0xa5;
+ 474   1        _nop_();
+ 475   1        IAP_Idle();
+ 476   1        return IAP_DATA;
+ 477   1      }
+ 478          
+ 479          void EEPROM_write(u16 address, const u8 *buffer, u16 lengh)
+ 480          {
+ 481   1        while (lengh--)
+ 482   1          EEPROM_write_byte(address++, *buffer++);
+ 483   1      }
+ 484          
+ 485          void EEPROM_read(u16 address, u8 *buffer, u16 lengh)
+ 486          {
+C51 COMPILER V9.60.7.0   FLYSKY2A                                                          04/10/2024 18:20:47 PAGE 9   
 
- 487          #define MSTR 0x10 // SPCTL.4
- 488          #define CPOL 0x08 // [1,0]:SCLK空闲时电平
- 489          #define CPHA 0x04 // [1]:前沿驱动,后沿采样, [0]:后沿(SS低)驱动,前沿采样
- 490                    // 时钟相位
- 491          //  SPSTAT
- 492          #define SPIF 0x80 // SPSTAT.7
- 493          #define WCOL 0x40 // SPSTAT.6
- 494          
- 495          // SPI总线速率@15W/15F
- 496          #define SPI_SPEED_4 0  // CPU_CLK/4
- 497          #define SPI_SPEED_8 1  // CPU_CLK/8
- 498          #define SPI_SPEED_16 2 // CPU_CLK/16
- 499          #define SPI_SPEED_32 3 // CPU_CLK/32
- 500          
- 501          #define SPI_WFin (SPSTAT & SPIF) // 发送完成
- 502          #define SPI_DATA (SPDAT)     // SPI数据
- 503          
- 504          void SPI_Init()
- 505          {
- 506   1        SPSTAT = SPIF | WCOL; // 标志位清零
- 507   1        // SPI使能，主机，数据方向，空闲电平，时序，速度
- 508   1        SPCTL = SSIG | SPEN | MSTR | SPI_SPEED_4; // 忽略ss脚
- 509   1      
- 510   1        // SPCIL &= ~(DORD | CPOL | CPHA);
- 511   1      }
- 512          #define SPI_RW(_byte)         \
- 513            {                         \
- 514              SPI_DATA = _byte;     \
- 515              while (!SPI_WFin)     \
- 516                ;                 \
- 517              SPSTAT = SPIF | WCOL; \
- 518            }
- 519          
- 520          /********************UART*****************/
- 521          #define T2_HL 0x10000 - FOSC_M / 4 * 10
- 522          // UART1初始化
- 523          // timer2作为波特率发生器
- 524          void UartInit_SBUS()
- 525          {
- 526   1        SCON = 0xC8;    // 9位可变波特率/禁止RxD,校验位(9位)初始为1
- 527   1                  // bps=溢出率/4
- 528   1        AUXR = 0x15;    // 设置波特率发生器（T2 1T）
- 529   1        T2L = T2_HL;    // 100kbps
- 530   1        T2H = T2_HL >> 8; // 溢出率=sysCLK/60
- 531   1      
- 532   1        ES = 1; // 允许串口中断
- 533   1        EA = 1; // 打开总中断
- 534   1      }
- 535          
- 536          #define SBUS_PUTC(_c) \
- 537            do                \
- 538            {                 \
- 539              ACC = (_c);   \
- 540              if (P)        \
- 541                TB8 = 1;  \
- 542              else          \
- 543                TB8 = 0;  \
- 544              SBUF = ACC;   \
- 545            } while (0)
- 546          // 获取校验位
- 547          // 偶校验
- 548          
-C51 COMPILER V9.60.7.0   FLYSKY2A                                                          04/10/2024 17:45:32 PAGE 10  
+ 487   1        while (lengh--)
+ 488   1          *buffer++ = EEPROM_read_byte(address++);
+ 489   1      }
+ 490          
+ 491          // addr为扇区首地址
+ 492          // void EEPROM_eraseSector(u16 addr, u16 len)
+ 493          // {
+ 494          //  u8 num = (len + EEPROM_SectorSize - 1) / EEPROM_SectorSize;
+ 495          //  while (num--)
+ 496          //  {
+ 497          //    EEPROM_clear(addr);
+ 498          //    addr += EEPROM_SectorSize;
+ 499          //  }
+ 500          // }
+ 501          
+ 502          /*********************SPI**************************/
+ 503          // 定义寄存器位
+ 504          // SPCTL
+ 505          #define SSIG 0x80 // SPCTL.7
+ 506          #define SPEN 0x40 // SPCTL.6
+ 507          #define DORD 0x20 // [1]:LSB低位先行, [0]:MSB高位先行
+ 508          #define MSTR 0x10 // SPCTL.4
+ 509          #define CPOL 0x08 // [1,0]:SCLK空闲时电平
+ 510          #define CPHA 0x04 // [1]:前沿驱动,后沿采样, [0]:后沿(SS低)驱动,前沿采样
+ 511                    // 时钟相位
+ 512          //  SPSTAT
+ 513          #define SPIF 0x80 // SPSTAT.7
+ 514          #define WCOL 0x40 // SPSTAT.6
+ 515          
+ 516          // SPI总线速率@15W/15F
+ 517          #define SPI_SPEED_4 0  // CPU_CLK/4
+ 518          #define SPI_SPEED_8 1  // CPU_CLK/8
+ 519          #define SPI_SPEED_16 2 // CPU_CLK/16
+ 520          #define SPI_SPEED_32 3 // CPU_CLK/32
+ 521          
+ 522          #define SPI_WFin (SPSTAT & SPIF) // 发送完成
+ 523          #define SPI_DATA (SPDAT)     // SPI数据
+ 524          
+ 525          void SPI_Init()
+ 526          {
+ 527   1        SPSTAT = SPIF | WCOL; // 标志位清零
+ 528   1        // SPI使能，主机，数据方向，空闲电平，时序，速度
+ 529   1        SPCTL = SSIG | SPEN | MSTR | SPI_SPEED_4; // 忽略ss脚
+ 530   1      
+ 531   1        // SPCIL &= ~(DORD | CPOL | CPHA);
+ 532   1      }
+ 533          #define SPI_RW(_byte)         \
+ 534            {                         \
+ 535              SPI_DATA = _byte;     \
+ 536              while (!SPI_WFin)     \
+ 537                ;                 \
+ 538              SPSTAT = SPIF | WCOL; \
+ 539            }
+ 540          
+ 541          /********************UART*****************/
+ 542          #define T2_HL 0x10000 - FOSC_M / 4 * 10
+ 543          // UART1初始化
+ 544          // timer2作为波特率发生器
+ 545          void UartInit_SBUS()
+ 546          {
+ 547   1        SCON = 0xC8;    // 9位可变波特率/禁止RxD,校验位(9位)初始为1
+ 548   1                  // bps=溢出率/4
+C51 COMPILER V9.60.7.0   FLYSKY2A                                                          04/10/2024 18:20:47 PAGE 10  
 
- 549          /********************TIMER0*****************/
- 550          /**********************
- 551          16BIT   最大值  65536/F(us)
- 552          F(M)  1T(ms)  12T(ms)
- 553          8   8.192 98.304
- 554          12    5.461   65.536
- 555          24    2.731   32.768
- 556          35    1.872   22.469
- 557          ***********************/
- 558          #define u16_TIMER_12T_us(_) (u16)(0x10000 - (_) * (FOSC_M / 12))
- 559          #define u16_TIMER_1T_us(_) (u16)(0x10000 - _ * FOSC_M)
- 560          
- 561          #define AUXR_T0x12 0x80
- 562          #define AUXR_T1x12 0x40
- 563          
- 564          // 定时器0
- 565          void Timer0_Init()
- 566          {
- 567   1        AUXR &= ~AUXR_T0x12; // 12T
- 568   1        // AUXR |= AUXR_T0x12;   // 1T
- 569   1        TMOD &= ~(0x0F); // 16位自动重载
- 570   1        TL0 = u16_TIMER_12T_us(400);
- 571   1        TH0 = u16_TIMER_12T_us(400) >> 8; // 4ms ??0.4ms
- 572   1      
- 573   1        ET0 = 1; // 允许T0中断
- 574   1        EA = 1;  // 打开总中断
- 575   1        TR0 = 1; // 开启T0定时器
- 576   1      }
- 577          
- 578          /********************PCA*****************/
- 579          #define CF_EN 0x01
- 580          #define CF_DIS 0x00
+ 549   1        AUXR = 0x15;    // 设置波特率发生器（T2 1T）
+ 550   1        T2L = T2_HL;    // 100kbps
+ 551   1        T2H = T2_HL >> 8; // 溢出率=sysCLK/60
+ 552   1      
+ 553   1        ES = 1; // 允许串口中断
+ 554   1        EA = 1; // 打开总中断
+ 555   1      }
+ 556          
+ 557          #define SBUS_PUTC(_c) \
+ 558            do                \
+ 559            {                 \
+ 560              ACC = (_c);   \
+ 561              if (P)        \
+ 562                TB8 = 1;  \
+ 563              else          \
+ 564                TB8 = 0;  \
+ 565              SBUF = ACC;   \
+ 566            } while (0)
+ 567          // 获取校验位
+ 568          // 偶校验
+ 569          
+ 570          /********************TIMER0*****************/
+ 571          /**********************
+ 572          16BIT   最大值  65536/F(us)
+ 573          F(M)  1T(ms)  12T(ms)
+ 574          8   8.192 98.304
+ 575          12    5.461   65.536
+ 576          24    2.731   32.768
+ 577          35    1.872   22.469
+ 578          ***********************/
+ 579          #define u16_TIMER_12T_us(_) (u16)(0x10000 - (_) * (FOSC_M / 12))
+ 580          #define u16_TIMER_1T_us(_) (u16)(0x10000 - _ * FOSC_M)
  581          
- 582          void PCA_Init()
- 583          {
- 584   1        CCON = 0; // 初始化PCA控制寄存器
- 585   1              // 停止PCA计数器器
- 586   1              // 清除溢出中断标志
- 587   1              // 清除模块中断标志
- 588   1        CL = 0; // 复位PCA计数器寄存器
- 589   1        CH = 0;
- 590   1        CMOD = CF_EN; // PCA时钟 12T/使能PCA溢出中断
- 591   1                // 16位计数器
- 592   1        CR = 1;     // 开启PCA计数器
+ 582          #define AUXR_T0x12 0x80
+ 583          #define AUXR_T1x12 0x40
+ 584          
+ 585          // 定时器0
+ 586          void Timer0_Init()
+ 587          {
+ 588   1        AUXR &= ~AUXR_T0x12; // 12T
+ 589   1        // AUXR |= AUXR_T0x12;   // 1T
+ 590   1        TMOD &= ~(0x0F); // 16位自动重载
+ 591   1        // TL0 = u16_TIMER_12T_us(400);
+ 592   1        // TH0 = u16_TIMER_12T_us(400) >> 8; // 4ms ??0.4ms
  593   1      
- 594   1        CCAPM0 = 0x10; // 下降沿捕获模式/禁止捕获中断(PCA模块0)
- 595   1                 // (可测得从低电平开始的整个周期)
- 596   1      }
- 597          /********************ADC*****************/
- 598          #define ADC_POWER 0x80   // ADC电源控制位
- 599          #define ADC_FLAG 0x10  // ADC完成标志
- 600          #define ADC_START 0x08   // ADC起始控制位
- 601          #define ADC_SPEEDLL 0x00 // 540个时钟
- 602          #define ADC_SPEEDL 0x20  // 360个时钟
- 603          #define ADC_SPEEDH 0x40  // 180个时钟
- 604          #define ADC_SPEEDHH 0x60 // 90个时钟
- 605          
- 606          #define ADC_BEGIN(_ch) \
- 607            ADC_CONTR = ADC_POWER | ADC_SPEEDLL | _ch | ADC_START;
- 608          
- 609          void ADC_Init()
- 610          {
-C51 COMPILER V9.60.7.0   FLYSKY2A                                                          04/10/2024 17:45:32 PAGE 11  
+ 594   1        PT0 = 1; // T0中断高优先
+ 595   1        ET0 = 1; // 允许T0中断
+ 596   1        EA = 1;  // 打开总中断
+ 597   1        TR0 = 1; // 开启T0定时器
+ 598   1      }
+ 599          
+ 600          /********************PCA*****************/
+ 601          #define CF_EN 0x01
+ 602          #define CF_DIS 0x00
+ 603          
+ 604          void PCA_Init()
+ 605          {
+ 606   1        CCON = 0; // 初始化PCA控制寄存器
+ 607   1              // 停止PCA计数器器
+ 608   1              // 清除溢出中断标志
+ 609   1              // 清除模块中断标志
+ 610   1        CL = 0; // 复位PCA计数器寄存器
+C51 COMPILER V9.60.7.0   FLYSKY2A                                                          04/10/2024 18:20:47 PAGE 11  
 
- 611   1        P1ASF = 0x00;            // 设置P1.0口为A/D口
- 612   1        ADC_RES = 0;             // 清除结果寄存器
- 613   1        ADC_CONTR = ADC_POWER | ADC_SPEEDLL; // 选择P1.0为A/D输入(默认)
- 614   1        ADC_BEGIN(0);            //?
- 615   1      }
- 616          
- 617          ////////////////////////////////////////////////
- 618          
- 619          void RFconfig_Load()
- 620          {
- 621   1        if (EEPROM_read_byte(Address0) == 0x55 && EEPROM_read_byte(Address0 + 1) == 0xAA)
- 622   1        {
- 623   2          // u8 offset = 2;
- 624   2          EEPROM_read(Address0 + 2, (u8 *)&TxID, sizeof(TxID));
- 625   2          // offset += sizeof(TxID);
- 626   2          EEPROM_read(Address0 + sizeof(TxID) + 2, RF_ChannelMap, FS_2A_FREQ_CHANNEL_COUNT);
- 627   2          // offset += FS_2A_FREQ_CHANNEL_COUNT;
- 628   2        }
- 629   1        else
- 630   1          restart = 1;
- 631   1      }
- 632          
- 633          void RFconfig_Save()
- 634          {
- 635   1        // u8 offset = 2;
- 636   1        EEPROM_clear(Address0);
- 637   1        EEPROM_write_byte(Address0, 0x55);
- 638   1        EEPROM_write_byte(Address0 + 1, 0xAA);
- 639   1        EEPROM_write(Address0 + 2, (u8 *)&TxID, sizeof(TxID));
- 640   1        // offset += sizeof(TxID);
- 641   1        EEPROM_write(Address0 + sizeof(TxID) + 2, RF_ChannelMap, FS_2A_FREQ_CHANNEL_COUNT);
- 642   1        // offset += FS_2A_FREQ_CHANNEL_COUNT;
+ 611   1        CH = 0;
+ 612   1        CMOD = CF_EN; // PCA时钟 12T/使能PCA溢出中断
+ 613   1                // 16位计数器
+ 614   1        CR = 1;     // 开启PCA计数器
+ 615   1      
+ 616   1        CCAPM0 = 0x10;   // 下降沿捕获模式/禁止捕获中断(PCA模块0)
+ 617   1                 // (可测得从低电平开始的整个周期)
+ 618   1        PCA_PWM2 = 0x03; // (PWM寄存器)
+ 619   1        PCA_PWM1 = 0x03; // 8位PWM/始终低电平
+ 620   1        if (CH1_PWM)
+ 621   1          CCAPM2 = 0x42; // PWM模式(PCA模块1,2)使能
+ 622   1        if (CH2_PWM)
+ 623   1          CCAPM1 = 0x42;
+ 624   1      }
+ 625          /********************ADC*****************/
+ 626          #define ADC_POWER 0x80   // ADC电源控制位
+ 627          #define ADC_FLAG 0x10  // ADC完成标志
+ 628          #define ADC_START 0x08   // ADC起始控制位
+ 629          #define ADC_SPEEDLL 0x00 // 540个时钟
+ 630          #define ADC_SPEEDL 0x20  // 360个时钟
+ 631          #define ADC_SPEEDH 0x40  // 180个时钟
+ 632          #define ADC_SPEEDHH 0x60 // 90个时钟
+ 633          
+ 634          #define ADC_BEGIN(_ch) \
+ 635            ADC_CONTR = ADC_POWER | ADC_SPEEDLL | _ch | ADC_START;
+ 636          
+ 637          void ADC_Init()
+ 638          {
+ 639   1        P1ASF = 0x00;            // 设置P1.0口为A/D口
+ 640   1        ADC_RES = 0;             // 清除结果寄存器
+ 641   1        ADC_CONTR = ADC_POWER | ADC_SPEEDLL; // 选择P1.0为A/D输入(默认)
+ 642   1        ADC_BEGIN(0);            //?
  643   1      }
- 644          /////////////////////////////////////////////////////
- 645          // A7105
- 646          /////////////////////////////////////////////////////
- 647          
- 648          #define A7105ReadReg_D(_reg, _ret) \
- 649            A7105_CS = 0;                  \
- 650            SPI_RW((_reg) | A7105_Read);   \
- 651            SPI_RW(0xFF);                  \
- 652            A7105_CS = 1;                  \
- 653            _ret = SPI_DATA;
- 654          
- 655          #define A7105WriteReg_D(_reg, _dat) \
- 656            A7105_CS = 0;                   \
- 657            SPI_RW((_reg));                 \
- 658            SPI_RW(_dat);                   \
- 659            A7105_CS = 1;
+ 644          
+ 645          ////////////////////////////////////////////////
+ 646          
+ 647          void RFconfig_Load()
+ 648          {
+ 649   1        if (EEPROM_read_byte(Address0) == 0x55 && EEPROM_read_byte(Address0 + 1) == 0xAA)
+ 650   1        {
+ 651   2          // u8 offset = 2;
+ 652   2          EEPROM_read(Address0 + 2, (u8 *)&TxID, sizeof(TxID));
+ 653   2          // offset += sizeof(TxID);
+ 654   2          EEPROM_read(Address0 + sizeof(TxID) + 2, RF_ChannelMap, FS_2A_FREQ_CHANNEL_COUNT);
+ 655   2          // offset += FS_2A_FREQ_CHANNEL_COUNT;
+ 656   2        }
+ 657   1        else
+ 658   1          restart = 1;
+ 659   1      }
  660          
- 661          u8 A7105ReadReg(u8 reg)
+ 661          void RFconfig_Save()
  662          {
- 663   1        A7105_CS = 0;
- 664   1        SPI_RW(reg | A7105_Read);
- 665   1        SPI_RW(0xFF);
- 666   1        A7105_CS = 1;
- 667   1        return SPI_DATA;
- 668   1      }
- 669          void A7105WriteReg(u8 reg, u8 dat)
- 670          {
- 671   1        A7105_CS = 0;
- 672   1        SPI_RW(reg);
-C51 COMPILER V9.60.7.0   FLYSKY2A                                                          04/10/2024 17:45:32 PAGE 12  
+ 663   1        // u8 offset = 2;
+ 664   1        EEPROM_clear(Address0);
+ 665   1        EEPROM_write_byte(Address0, 0x55);
+ 666   1        EEPROM_write_byte(Address0 + 1, 0xAA);
+ 667   1        EEPROM_write(Address0 + 2, (u8 *)&TxID, sizeof(TxID));
+ 668   1        // offset += sizeof(TxID);
+ 669   1        EEPROM_write(Address0 + sizeof(TxID) + 2, RF_ChannelMap, FS_2A_FREQ_CHANNEL_COUNT);
+ 670   1        // offset += FS_2A_FREQ_CHANNEL_COUNT;
+ 671   1      }
+ 672          /////////////////////////////////////////////////////
+C51 COMPILER V9.60.7.0   FLYSKY2A                                                          04/10/2024 18:20:47 PAGE 12  
 
- 673   1        SPI_RW(dat);
- 674   1        A7105_CS = 1;
- 675   1      }
- 676          
- 677          #define A7105Strobe(_s) \
- 678            A7105_CS = 0;       \
- 679            SPI_RW(_s);         \
- 680            A7105_CS = 1;
- 681          
- 682          #define A7105WriteID(id)      \
- 683            A7105_CS = 0;             \
- 684            SPI_RW(A7105_06_ID_DATA); \
- 685            SPI_RW(id >> 24);         \
- 686            SPI_RW(id >> 16);         \
- 687            SPI_RW(id >> 8);          \
- 688            SPI_RW(id);               \
- 689            A7105_CS = 1;
- 690          
- 691          bit A7105ReadID()
- 692          {
- 693   1        u32 id;
- 694   1        A7105_CS = 0;
- 695   1        SPI_RW(A7105_06_ID_DATA | A7105_Read);
- 696   1        SPI_RW(0xFF);
- 697   1        id = SPI_DATA;
- 698   1        SPI_RW(0xFF);
- 699   1        id = (id << 8) | SPI_DATA;
- 700   1        SPI_RW(0xFF);
- 701   1        id = (id << 8) | SPI_DATA;
- 702   1        SPI_RW(0xFF);
- 703   1        id = (id << 8) | SPI_DATA;
- 704   1        A7105_CS = 1;
- 705   1        return (id == A7105_ID) ? 1 : 0;
- 706   1      }
- 707          
- 708          void A7105WriteFIFO(u8 *DATA_IN, u8 lengh)
- 709          {
- 710   1        A7105Strobe(A7105_RST_WRPTR); // reset write pointer
- 711   1        A7105_CS = 0;
- 712   1        SPI_RW(A7105_05_FIFO_DATA);
- 713   1        while (lengh--)
- 714   1          SPI_RW(*DATA_IN++);
- 715   1        A7105_CS = 1;
- 716   1      }
- 717          void A7105ReadFIFO(u8 *DATA_OUT, u8 lengh)
- 718          {
- 719   1        A7105Strobe(A7105_RST_RDPTR); // reset read pointer
- 720   1        A7105_CS = 0;
- 721   1        SPI_RW(A7105_05_FIFO_DATA | A7105_Read);
- 722   1        while (lengh--)
- 723   1        {
- 724   2          SPI_RW(0xFF);
- 725   2          *DATA_OUT++ = SPI_DATA;
- 726   2        }
- 727   1        A7105_CS = 1;
- 728   1      }
- 729          
- 730          #define A7105SoftReset() \
- 731            A7105WriteReg(A7105_00_MODE, 0);
- 732          
- 733          void A7105Config()
- 734          {
-C51 COMPILER V9.60.7.0   FLYSKY2A                                                          04/10/2024 17:45:32 PAGE 13  
+ 673          // A7105
+ 674          /////////////////////////////////////////////////////
+ 675          
+ 676          #define A7105ReadReg_D(_reg, _ret) \
+ 677            A7105_CS = 0;                  \
+ 678            SPI_RW((_reg) | A7105_Read);   \
+ 679            SPI_RW(0xFF);                  \
+ 680            A7105_CS = 1;                  \
+ 681            _ret = SPI_DATA;
+ 682          
+ 683          #define A7105WriteReg_D(_reg, _dat) \
+ 684            A7105_CS = 0;                   \
+ 685            SPI_RW((_reg));                 \
+ 686            SPI_RW(_dat);                   \
+ 687            A7105_CS = 1;
+ 688          
+ 689          u8 A7105ReadReg(u8 reg)
+ 690          {
+ 691   1        A7105_CS = 0;
+ 692   1        SPI_RW(reg | A7105_Read);
+ 693   1        SPI_RW(0xFF);
+ 694   1        A7105_CS = 1;
+ 695   1        return SPI_DATA;
+ 696   1      }
+ 697          void A7105WriteReg(u8 reg, u8 dat)
+ 698          {
+ 699   1        A7105_CS = 0;
+ 700   1        SPI_RW(reg);
+ 701   1        SPI_RW(dat);
+ 702   1        A7105_CS = 1;
+ 703   1      }
+ 704          
+ 705          #define A7105Strobe(_s) \
+ 706            A7105_CS = 0;       \
+ 707            SPI_RW(_s);         \
+ 708            A7105_CS = 1;
+ 709          
+ 710          #define A7105WriteID(id)      \
+ 711            A7105_CS = 0;             \
+ 712            SPI_RW(A7105_06_ID_DATA); \
+ 713            SPI_RW(id >> 24);         \
+ 714            SPI_RW(id >> 16);         \
+ 715            SPI_RW(id >> 8);          \
+ 716            SPI_RW(id);               \
+ 717            A7105_CS = 1;
+ 718          
+ 719          bit A7105ReadID()
+ 720          {
+ 721   1        u32 id;
+ 722   1        A7105_CS = 0;
+ 723   1        SPI_RW(A7105_06_ID_DATA | A7105_Read);
+ 724   1        SPI_RW(0xFF);
+ 725   1        id = SPI_DATA;
+ 726   1        SPI_RW(0xFF);
+ 727   1        id = (id << 8) | SPI_DATA;
+ 728   1        SPI_RW(0xFF);
+ 729   1        id = (id << 8) | SPI_DATA;
+ 730   1        SPI_RW(0xFF);
+ 731   1        id = (id << 8) | SPI_DATA;
+ 732   1        A7105_CS = 1;
+ 733   1        return (id == A7105_ID) ? 1 : 0;
+ 734   1      }
+C51 COMPILER V9.60.7.0   FLYSKY2A                                                          04/10/2024 18:20:47 PAGE 13  
 
- 735   1        u8 i;
- 736   1        for (i = 0; i < sizeof(FS_2A_Regs); i++)
- 737   1        {
- 738   2          if (FS_2A_Regs[i] != 0xFF)
- 739   2            A7105WriteReg(i, FS_2A_Regs[i]);
- 740   2        }
- 741   1        A7105Strobe(A7105_STANDBY);
- 742   1      
- 743   1        A7105WriteReg(A7105_02_CALC, 0x01);    // IF FilterBank校准
- 744   1        while (A7105ReadReg(A7105_02_CALC) != 0) //&&t--
- 745   1          ;
- 746   1        // A7105ReadReg(A7105_22_IF_CALIB_I);//&10
- 747   1      
- 748   1        A7105WriteReg(A7105_24_VCO_CURCAL, 0x13);
- 749   1        A7105WriteReg(A7105_25_VCO_SBCAL_I, 0x09);
- 750   1        A7105Strobe(A7105_STANDBY);
- 751   1      }
- 752          
- 753          void A7105_Init()
- 754          {
+ 735          
+ 736          void A7105WriteFIFO(u8 *DATA_IN, u8 lengh)
+ 737          {
+ 738   1        A7105Strobe(A7105_RST_WRPTR); // reset write pointer
+ 739   1        A7105_CS = 0;
+ 740   1        SPI_RW(A7105_05_FIFO_DATA);
+ 741   1        while (lengh--)
+ 742   1          SPI_RW(*DATA_IN++);
+ 743   1        A7105_CS = 1;
+ 744   1      }
+ 745          void A7105ReadFIFO(u8 *DATA_OUT, u8 lengh)
+ 746          {
+ 747   1        A7105Strobe(A7105_RST_RDPTR); // reset read pointer
+ 748   1        A7105_CS = 0;
+ 749   1        SPI_RW(A7105_05_FIFO_DATA | A7105_Read);
+ 750   1        while (lengh--)
+ 751   1        {
+ 752   2          SPI_RW(0xFF);
+ 753   2          *DATA_OUT++ = SPI_DATA;
+ 754   2        }
  755   1        A7105_CS = 1;
- 756   1        A7105SoftReset();
- 757   1        A7105WriteID(A7105_ID);
- 758   1        A7105Config();
- 759   1        while (~A7105ReadID()) // 无线模块异常,双闪
- 760   1        {
- 761   2          LED_flash();
- 762   2          A7105SoftReset();
- 763   2          A7105WriteID(A7105_ID);
- 764   2        };
- 765   1      }
- 766          /////////////////////////////////////////////////////
- 767          // flySky2A
- 768          /////////////////////////////////////////////////////
- 769          u8 stepChannel(u8 step)
- 770          {
- 771   1        static data u8 channel_CNT;
- 772   1        channel_CNT = (channel_CNT + step) & 0x0F;
- 773   1        return RF_ChannelMap[channel_CNT];
- 774   1      }
- 775          
- 776          #define resetTimeout(_ts)       \
- 777            do                          \
- 778            {                           \
- 779              timeLastPacket = (_ts); \
- 780              timeout = 4850 * 2;     \
- 781              countTimeout = 0;       \
- 782              countPacket++;          \
- 783            } while (0)
- 784          // void resetTimeout(tick_t timeStamp)
- 785          //{
- 786          //     timeLastPacket = timeStamp;
- 787          //    timeout = 4850*2;
- 788          //     countTimeout = 0;
- 789          //     countPacket++;
- 790          // }
- 791          
- 792          // txId和rxId校验
- 793          // bit isValidPacket(const u8 *packet)
- 794          //{
- 795          //     //const FS_2A_RcDataPaket_t *rcPacket = (const FS_2A_RcDataPaket_t*) packet;
- 796          //     //return (rcPacket->RxID == RxID && rcPacket->TxID == TxID);
-C51 COMPILER V9.60.7.0   FLYSKY2A                                                          04/10/2024 17:45:32 PAGE 14  
+ 756   1      }
+ 757          
+ 758          #define A7105SoftReset() \
+ 759            A7105WriteReg(A7105_00_MODE, 0);
+ 760          
+ 761          void A7105Config()
+ 762          {
+ 763   1        u8 i;
+ 764   1        for (i = 0; i < sizeof(FS_2A_Regs); i++)
+ 765   1        {
+ 766   2          if (FS_2A_Regs[i] != 0xFF)
+ 767   2            A7105WriteReg(i, FS_2A_Regs[i]);
+ 768   2        }
+ 769   1        A7105Strobe(A7105_STANDBY);
+ 770   1      
+ 771   1        A7105WriteReg(A7105_02_CALC, 0x01);    // IF FilterBank校准
+ 772   1        while (A7105ReadReg(A7105_02_CALC) != 0) //&&t--
+ 773   1          ;
+ 774   1        // A7105ReadReg(A7105_22_IF_CALIB_I);//&10
+ 775   1      
+ 776   1        A7105WriteReg(A7105_24_VCO_CURCAL, 0x13);
+ 777   1        A7105WriteReg(A7105_25_VCO_SBCAL_I, 0x09);
+ 778   1        A7105Strobe(A7105_STANDBY);
+ 779   1      }
+ 780          
+ 781          void A7105_Init()
+ 782          {
+ 783   1        A7105_CS = 1;
+ 784   1        A7105SoftReset();
+ 785   1        A7105WriteID(A7105_ID);
+ 786   1        A7105Config();
+ 787   1        while (~A7105ReadID()) // 无线模块异常,双闪
+ 788   1        {
+ 789   2          LED_flash();
+ 790   2          A7105SoftReset();
+ 791   2          A7105WriteID(A7105_ID);
+ 792   2        };
+ 793   1      }
+ 794          /////////////////////////////////////////////////////
+ 795          // flySky2A
+ 796          /////////////////////////////////////////////////////
+C51 COMPILER V9.60.7.0   FLYSKY2A                                                          04/10/2024 18:20:47 PAGE 14  
 
- 797          //    return 1;
- 798          // }
- 799          
- 800          void buildAndWriteTelemetry(u8 *packet)
- 801          {
- 802   1        if (packet)
- 803   1        {
- 804   2          static data u8 bytesToWrite = FS_2A_PAYLOAD_SIZE; // first time write full packet to buffer a7105
- 805   2          FS_2A_TelemetryPaket_t *telemertyPacket = (FS_2A_TelemetryPaket_t *)packet;
- 806   2          // FIXME:BAT_ADC
- 807   2          halfword_t voltage;
- 808   2          voltage.raw = (u32)adc_voltage * 330 * 11 / 255 * 1;
- 809   2          telemertyPacket->type = FLYSKY_2A_PACKET_TELEMETRY;
- 810   2          telemertyPacket->sens[0].type = SENSOR_INT_V;
- 811   2          telemertyPacket->sens[0].number = 0;
- 812   2          telemertyPacket->sens[0].valueL = voltage.parse.l;
- 813   2          telemertyPacket->sens[0].valueH = voltage.parse.h;
- 814   2      
- 815   2          // rssi_dBm = 0;
- 816   2          telemertyPacket->sens[1].type = SENSOR_RSSI;
- 817   2          telemertyPacket->sens[1].number = 0;
- 818   2          telemertyPacket->sens[1].valueL = 0; // rssi_dBm & 0xFF;
- 819   2          telemertyPacket->sens[1].valueH = 0; //(rssi_dBm >> 8) & 0xFF;
- 820   2      
- 821   2          telemertyPacket->sens[2].type = SENSOR_ERR_RATE;
- 822   2          telemertyPacket->sens[2].number = 0;
- 823   2          telemertyPacket->sens[2].valueL = errorRate & 0xFF;
- 824   2          telemertyPacket->sens[2].valueH = (errorRate >> 8) & 0xFF;
- 825   2      
- 826   2          memset(&telemertyPacket->sens[3], 0xFF, 4 * sizeof(FS_2A_Sens_t));
- 827   2      
- 828   2          A7105WriteFIFO(packet, bytesToWrite);
- 829   2      
- 830   2          bytesToWrite = 9 + 3 * sizeof(FS_2A_Sens_t); // next time write only bytes that could change, the others
+ 797          u8 stepChannel(u8 step)
+ 798          {
+ 799   1        static data u8 channel_CNT;
+ 800   1        channel_CNT = (channel_CNT + step) & 0x0F;
+ 801   1        return RF_ChannelMap[channel_CNT];
+ 802   1      }
+ 803          
+ 804          #define resetTimeout(_ts)       \
+ 805            do                          \
+ 806            {                           \
+ 807              timeLastPacket = (_ts); \
+ 808              timeout = 4850 * 2;     \
+ 809              countTimeout = 0;       \
+ 810              countPacket++;          \
+ 811            } while (0)
+ 812          // void resetTimeout(tick_t timeStamp)
+ 813          //{
+ 814          //     timeLastPacket = timeStamp;
+ 815          //    timeout = 4850*2;
+ 816          //     countTimeout = 0;
+ 817          //     countPacket++;
+ 818          // }
+ 819          
+ 820          // txId和rxId校验
+ 821          // bit isValidPacket(const u8 *packet)
+ 822          //{
+ 823          //     //const FS_2A_RcDataPaket_t *rcPacket = (const FS_2A_RcDataPaket_t*) packet;
+ 824          //     //return (rcPacket->RxID == RxID && rcPacket->TxID == TxID);
+ 825          //    return 1;
+ 826          // }
+ 827          
+ 828          void buildAndWriteTelemetry(u8 *packet)
+ 829          {
+ 830   1        if (packet)
+ 831   1        {
+ 832   2          static data u8 bytesToWrite = FS_2A_PAYLOAD_SIZE; // first time write full packet to buffer a7105
+ 833   2          FS_2A_TelemetryPaket_t *telemertyPacket = (FS_2A_TelemetryPaket_t *)packet;
+ 834   2          // FIXME:BAT_ADC
+ 835   2          halfword_t voltage;
+ 836   2          voltage.raw = (u32)adc_voltage * 330 * 11 / 255 * 1;
+ 837   2          telemertyPacket->type = FLYSKY_2A_PACKET_TELEMETRY;
+ 838   2          telemertyPacket->sens[0].type = SENSOR_INT_V;
+ 839   2          telemertyPacket->sens[0].number = 0;
+ 840   2          telemertyPacket->sens[0].valueL = voltage.parse.l;
+ 841   2          telemertyPacket->sens[0].valueH = voltage.parse.h;
+ 842   2      
+ 843   2          // rssi_dBm = 0;
+ 844   2          telemertyPacket->sens[1].type = SENSOR_RSSI;
+ 845   2          telemertyPacket->sens[1].number = 0;
+ 846   2          telemertyPacket->sens[1].valueL = 0; // rssi_dBm & 0xFF;
+ 847   2          telemertyPacket->sens[1].valueH = 0; //(rssi_dBm >> 8) & 0xFF;
+ 848   2      
+ 849   2          telemertyPacket->sens[2].type = SENSOR_ERR_RATE;
+ 850   2          telemertyPacket->sens[2].number = 0;
+ 851   2          telemertyPacket->sens[2].valueL = errorRate & 0xFF;
+ 852   2          telemertyPacket->sens[2].valueH = (errorRate >> 8) & 0xFF;
+ 853   2      
+ 854   2          memset(&telemertyPacket->sens[3], 0xFF, 4 * sizeof(FS_2A_Sens_t));
+ 855   2      
+ 856   2          A7105WriteFIFO(packet, bytesToWrite);
+ 857   2      
+ 858   2          bytesToWrite = 9 + 3 * sizeof(FS_2A_Sens_t); // next time write only bytes that could change, the others
+C51 COMPILER V9.60.7.0   FLYSKY2A                                                          04/10/2024 18:20:47 PAGE 15  
+
              - are already set as 0xFF in buffer a7105
- 831   2        }
- 832   1      }
- 833          
- 834          void FS_2A_Connect()
- 835          {
- 836   1        RF_ChannelMap[0] = 0;
- 837   1        A7105WriteReg(A7105_0F_CHANNEL, RF_BindChannels[0]);
- 838   1        A7105Strobe(A7105_RX);
- 839   1        while (RF_ChannelMap[0] == 0)
- 840   1        {
- 841   2          // LED_flash(100);
- 842   2          if (CCF0)
- 843   2          {
- 844   3            CCF0 = 0;
- 845   3            A7105ReadFIFO(packet, FS_2A_PAYLOAD_SIZE - 10);
- 846   3            switch (packet[0])
- 847   3            {
- 848   4            case FLYSKY_2A_PACKET_BIND1:
- 849   4            case FLYSKY_2A_PACKET_BIND2:
- 850   4              // data flySky2ABindPkt_t data *bindPacket;
- 851   4              // bindPacket = (flySky2ABindPkt_t *)packet;
- 852   4              // if (packet[11] != 0xFF)
- 853   4              memcpy(RF_ChannelMap, &packet[11], FS_2A_FREQ_CHANNEL_COUNT); // get TX channels
- 854   4              TxID = *(u32 *)&packet[1];
- 855   4              *(u32 *)&packet[5] = RxID;
- 856   4              memset(&packet[11], 0xFF, FS_2A_FREQ_CHANNEL_COUNT + 10); // erase channelMap and 10 bytes after it
- 857   4              A7105WriteFIFO(packet, FS_2A_PAYLOAD_SIZE);
-C51 COMPILER V9.60.7.0   FLYSKY2A                                                          04/10/2024 17:45:32 PAGE 15  
+ 859   2        }
+ 860   1      }
+ 861          
+ 862          void FS_2A_Connect()
+ 863          {
+ 864   1        RF_ChannelMap[0] = 0;
+ 865   1        A7105WriteReg(A7105_0F_CHANNEL, RF_BindChannels[0]);
+ 866   1        A7105Strobe(A7105_RX);
+ 867   1        while (RF_ChannelMap[0] == 0)
+ 868   1        {
+ 869   2          // LED_flash(100);
+ 870   2          if (CCF0)
+ 871   2          {
+ 872   3            CCF0 = 0;
+ 873   3            A7105ReadFIFO(packet, FS_2A_PAYLOAD_SIZE - 10);
+ 874   3            switch (packet[0])
+ 875   3            {
+ 876   4            case FLYSKY_2A_PACKET_BIND1:
+ 877   4            case FLYSKY_2A_PACKET_BIND2:
+ 878   4              // data flySky2ABindPkt_t data *bindPacket;
+ 879   4              // bindPacket = (flySky2ABindPkt_t *)packet;
+ 880   4              // if (packet[11] != 0xFF)
+ 881   4              memcpy(RF_ChannelMap, &packet[11], FS_2A_FREQ_CHANNEL_COUNT); // get TX channels
+ 882   4              TxID = *(u32 *)&packet[1];
+ 883   4              *(u32 *)&packet[5] = RxID;
+ 884   4              memset(&packet[11], 0xFF, FS_2A_FREQ_CHANNEL_COUNT + 10); // erase channelMap and 10 bytes after it
+ 885   4              A7105WriteFIFO(packet, FS_2A_PAYLOAD_SIZE);
+ 886   4              break;
+ 887   4            default:
+ 888   4              A7105Strobe(A7105_RX);
+ 889   4              break;
+ 890   4            } // 接收数据错误情况处理:wait
+ 891   3          }
+ 892   2        }
+ 893   1        RFconfig_Save();
+ 894   1        A7105Strobe(A7105_TX);
+ 895   1        while (~CCF0) // 发后不管(待)
+ 896   1          ;
+ 897   1        CCF0 = 0;
+ 898   1        // A7105WriteReg_D(A7105_0F_CHANNEL, stepChannel(1));
+ 899   1        // A7105Strobe(A7105_RX);
+ 900   1      }
+ 901          
+ 902          void FS_2A_Init()
+ 903          {
+ 904   1        KEY = 1;            // 对频按键
+ 905   1        RxID = *((u32 *)ID_ADDR_RAM); // 使用STC的ID号前4个字节作为rxID
+ 906   1        RFconfig_Load();
+ 907   1        if (restart | ~KEY)
+ 908   1          FS_2A_Connect();
+ 909   1        A7105WriteReg(A7105_0F_CHANNEL, stepChannel((restart) ? 1 : 0));
+ 910   1        A7105Strobe(A7105_RX); // start listening
+ 911   1      
+ 912   1        resetTimeout(0);
+ 913   1      }
+ 914          
+ 915          ////////////////////////////////////////////////
+ 916          void PIN_Init()
+ 917          {
+ 918   1        CH1 = 0, CH2 = 0, CH3 = 0;
+ 919   1        CH4 = 0, CH5 = 0, CH6 = 0;
+C51 COMPILER V9.60.7.0   FLYSKY2A                                                          04/10/2024 18:20:47 PAGE 16  
 
- 858   4              break;
- 859   4            default:
- 860   4              A7105Strobe(A7105_RX);
- 861   4              break;
- 862   4            } // 接收数据错误情况处理:wait
- 863   3          }
- 864   2        }
- 865   1        RFconfig_Save();
- 866   1        A7105Strobe(A7105_TX);
- 867   1        while (~CCF0) // 发后不管(待)
- 868   1          ;
- 869   1        CCF0 = 0;
- 870   1        // A7105WriteReg_D(A7105_0F_CHANNEL, stepChannel(1));
- 871   1        // A7105Strobe(A7105_RX);
- 872   1      }
- 873          
- 874          void FS_2A_Init()
- 875          {
- 876   1        KEY = 1;            // 对频按键
- 877   1        RxID = *((u32 *)ID_ADDR_RAM); // 使用STC的ID号前4个字节作为rxID
- 878   1        RFconfig_Load();
- 879   1        if (restart | ~KEY)
- 880   1          FS_2A_Connect();
- 881   1        A7105WriteReg(A7105_0F_CHANNEL, stepChannel((restart) ? 1 : 0));
- 882   1        A7105Strobe(A7105_RX); // start listening
- 883   1      
- 884   1        resetTimeout(0);
- 885   1      }
- 886          
- 887          ////////////////////////////////////////////////
- 888          #define initial()    \
- 889            UartInit_SBUS(); \
- 890            ADC_Init();      \
- 891            PCA_Init();      \
- 892            Timer0_Init();   \
- 893            SPI_Init();      \
- 894            A7105_Init();    \
- 895            FS_2A_Init();
- 896          
- 897          ////////////////////////////////////////////////
- 898          
- 899          void main()
- 900          {
- 901   1        Delay500ms();
- 902   1        initial();
- 903   1      
- 904   1        timeLastSBUSPacket = micros();
- 905   1      
- 906   1        while (1)
- 907   1        {
- 908   2          static data tick_t tick_now;
- 909   2          bit signalReceived = 0; // 收到通道数据
- 910   2      
- 911   2          // 非CCP方案修改(待)
- 912   2          if (CCF0) // 下降沿捕获标志
- 913   2          {
- 914   3            CCF0 = 0;
- 915   3            txrx_finished_time = (CCAP0H << 8) + CCAP0L; // 捕获时间
- 916   3      
- 917   3            A7105ReadReg_D(A7105_00_MODE, modeReg);
- 918   3            switch (modeReg & (A7105_MODE_5_CRCF | A7105_MODE_1_TRSR | A7105_MODE_0_TRER))
- 919   3            {
-C51 COMPILER V9.60.7.0   FLYSKY2A                                                          04/10/2024 17:45:32 PAGE 16  
+ 920   1        P3M0 = 0xDD;
+ 921   1        P1M1 = 0x40;
+ 922   1      }
+ 923          
+ 924          #define initial()    \
+ 925            UartInit_SBUS(); \
+ 926            ADC_Init();      \
+ 927            PCA_Init();      \
+ 928            Timer0_Init();   \
+ 929            SPI_Init();      \
+ 930            A7105_Init();    \
+ 931            FS_2A_Init();    \
+ 932            PIN_Init();
+ 933          
+ 934          ////////////////////////////////////////////////
+ 935          
+ 936          void main()
+ 937          {
+ 938   1        Delay500ms();
+ 939   1        initial();
+ 940   1      
+ 941   1        timeLastSBUSPacket = micros();
+ 942   1      
+ 943   1        while (1)
+ 944   1        {
+ 945   2          static data tick_t tick_now;
+ 946   2          bit signalReceived = 0; // 收到通道数据
+ 947   2      
+ 948   2          // 非CCP方案修改(待)
+ 949   2          if (CCF0) // 下降沿捕获标志
+ 950   2          {
+ 951   3            CCF0 = 0;
+ 952   3            txrx_finished_time = (CCAP0H << 8) + CCAP0L; // 捕获时间
+ 953   3      
+ 954   3            A7105ReadReg_D(A7105_00_MODE, modeReg);
+ 955   3            switch (modeReg & (A7105_MODE_5_CRCF | A7105_MODE_1_TRSR | A7105_MODE_0_TRER))
+ 956   3            {
+ 957   4            case A7105_MODE_1_TRSR:
+ 958   4              A7105WriteReg_D(A7105_0F_CHANNEL, stepChannel(1));
+ 959   4              break;
+ 960   4            case 0x00:
+ 961   4              A7105ReadFIFO(packet, (9 + 2 * FS_2A_CH_COUNT));
+ 962   4              switch (packet[0])
+ 963   4              {
+ 964   5              case FLYSKY_2A_PACKET_RC_DATA:
+ 965   5                // if (isValidPacket(packet))     //包校验
+ 966   5                {
+ 967   6                  resetTimeout(txrx_finished_time);
+ 968   6                  rcData[0].raw = (packet[10] << 8) | packet[9];
+ 969   6                  rcData[1].raw = (packet[12] << 8) | packet[11];
+ 970   6                  rcData[2].raw = (packet[14] << 8) | packet[13];
+ 971   6                  rcData[3].raw = (packet[16] << 8) | packet[15];
+ 972   6                  rcData[4].raw = (packet[18] << 8) | packet[17];
+ 973   6                  rcData[5].raw = (packet[20] << 8) | packet[19];
+ 974   6                  rcData[6].raw = (packet[22] << 8) | packet[21];
+ 975   6                  rcData[7].raw = (packet[24] << 8) | packet[23];
+ 976   6      
+ 977   6                  if (sendTelemetry)
+ 978   6                  {
+ 979   7                    buildAndWriteTelemetry(packet);
+ 980   7                    timeTxRequest = txrx_finished_time;
+ 981   7                    waitTx = 1;
+C51 COMPILER V9.60.7.0   FLYSKY2A                                                          04/10/2024 18:20:47 PAGE 17  
 
- 920   4            case A7105_MODE_1_TRSR:
- 921   4              A7105WriteReg_D(A7105_0F_CHANNEL, stepChannel(1));
- 922   4              break;
- 923   4            case 0x00:
- 924   4              A7105ReadFIFO(packet, (9 + 2 * FS_2A_CH_COUNT));
- 925   4              switch (packet[0])
- 926   4              {
- 927   5              case FLYSKY_2A_PACKET_RC_DATA:
- 928   5                // if (isValidPacket(packet))     //包校验
- 929   5                {
- 930   6                  resetTimeout(txrx_finished_time);
- 931   6                  rcData[0].raw = (packet[10] << 8) | packet[9];
- 932   6                  rcData[1].raw = (packet[12] << 8) | packet[11];
- 933   6                  rcData[2].raw = (packet[14] << 8) | packet[13];
- 934   6                  rcData[3].raw = (packet[16] << 8) | packet[15];
- 935   6                  rcData[4].raw = (packet[18] << 8) | packet[17];
- 936   6                  rcData[5].raw = (packet[20] << 8) | packet[19];
- 937   6                  rcData[6].raw = (packet[22] << 8) | packet[21];
- 938   6                  rcData[7].raw = (packet[24] << 8) | packet[23];
- 939   6      
- 940   6                  if (sendTelemetry)
- 941   6                  {
- 942   7                    buildAndWriteTelemetry(packet);
- 943   7                    timeTxRequest = txrx_finished_time;
- 944   7                    waitTx = 1;
- 945   7                    sendTelemetry = 0;
- 946   7                  }
- 947   6                  signalReceived = 1;
- 948   6      
- 949   6                  if (!waitTx)
- 950   6                  {
- 951   7                    A7105WriteReg_D(A7105_0F_CHANNEL, stepChannel(1));
- 952   7                  }
- 953   6                }
- 954   5                break;
- 955   5              case FLYSKY_2A_PACKET_SETTINGS:    // receiver settings
- 956   5              case FLYSKY_2A_PACKET_FS_SETTINGS: // failsafe settings
- 957   5              default:
- 958   5                break;
- 959   5              }
- 960   4              break;
- 961   4            default:
- 962   4              break;
- 963   4            }
- 964   3      
- 965   3            if (!waitTx)
- 966   3            {
- 967   4              A7105Strobe(A7105_RX);
- 968   4            }
- 969   3          }
- 970   2      
- 971   2          if (waitTx && (micros() - timeTxRequest) > TX_DELAY) // 请求之后500us发一个包
- 972   2          {
- 973   3            A7105Strobe(A7105_TX);
- 974   3            waitTx = 0;
- 975   3          }
- 976   2      
- 977   2          tick_now = micros();
- 978   2      
- 979   2          // 接收包超时处理
- 980   2          if ((tick_now - timeLastPacket) > timeout)
- 981   2          {
-C51 COMPILER V9.60.7.0   FLYSKY2A                                                          04/10/2024 17:45:32 PAGE 17  
-
- 982   3            u16 stepOver = (tick_now - timeLastPacket) / (3850 * 2); // flySky2ATimings.packet;
- 983   3            timeLastPacket = (stepOver > 1) ? (tick_now) : (timeLastPacket + timeout);
- 984   3      
- 985   3            A7105Strobe(A7105_STANDBY);
- 986   3            A7105WriteReg(A7105_0F_CHANNEL, stepChannel(stepOver % FS_2A_FREQ_CHANNEL_COUNT));
- 987   3            A7105Strobe(A7105_RX);
- 988   3      
- 989   3            if (countTimeout > 31)
- 990   3            {           // 连续丢了32个包
- 991   4              timeout = 5775 * 2; // flySky2ATimings.syncPacket;
- 992   4            }
- 993   3            else
- 994   3            {
- 995   4              timeout = 3850 * 2; // flySky2ATimings.packet;
- 996   4              countTimeout++;
- 997   4            }
- 998   3          }
- 999   2      
-1000   2          // 101包的时间,统计误码率,并启动发送回传包
-1001   2          if ((cnt33ms - cntLastCal) >= 12) // 3.85*101=388.85/32.768=11.867
-1002   2          {
-1003   3            cntLastCal = cnt33ms;
-1004   3      
-1005   3            // 误码率统计
-1006   3            errorRate = (countPacket >= 100) ? (0) : (100 - countPacket);
-1007   3            countPacket = 0;
-1008   3      
-1009   3            // 获取一次电压
-1010   3            adc_voltage = ADC_RES;
-1011   3            ADC_BEGIN(0);
-1012   3            // 发送回传包
-1013   3            sendTelemetry = 1;
-1014   3          }
+ 982   7                    sendTelemetry = 0;
+ 983   7                  }
+ 984   6                  signalReceived = 1;
+ 985   6      
+ 986   6                  if (!waitTx)
+ 987   6                  {
+ 988   7                    A7105WriteReg_D(A7105_0F_CHANNEL, stepChannel(1));
+ 989   7                  }
+ 990   6                }
+ 991   5                break;
+ 992   5              case FLYSKY_2A_PACKET_SETTINGS:    // receiver settings
+ 993   5              case FLYSKY_2A_PACKET_FS_SETTINGS: // failsafe settings
+ 994   5              default:
+ 995   5                break;
+ 996   5              }
+ 997   4              break;
+ 998   4            default:
+ 999   4              break;
+1000   4            }
+1001   3      
+1002   3            if (!waitTx)
+1003   3            {
+1004   4              A7105Strobe(A7105_RX);
+1005   4            }
+1006   3          }
+1007   2      
+1008   2          if (waitTx && (micros() - timeTxRequest) > TX_DELAY) // 请求之后500us发一个包
+1009   2          {
+1010   3            A7105Strobe(A7105_TX);
+1011   3            waitTx = 0;
+1012   3          }
+1013   2      
+1014   2          tick_now = micros();
 1015   2      
-1016   2          //
-1017   2          if (errorRate > 80) // 错误率达80%
+1016   2          // 接收包超时处理
+1017   2          if ((tick_now - timeLastPacket) > timeout)
 1018   2          {
-1019   3            if (cnt33ms_led >= 400 / 33) // 250ms慢闪，信号丢失
-1020   3            {
-1021   4              cnt33ms_led = 0;
-1022   4              LED = !LED;
-1023   4            }
-1024   3          }
-1025   2          else // 通信正常，常亮
-1026   2          {
-1027   3            LED = 0;
-1028   3          }
-1029   2      
-1030   2          // 14ms发一次sbus数据
-1031   2          if ((tick_now - timeLastSBUSPacket) > 14000 * 2)
-1032   2          {
-1033   3            timeLastSBUSPacket = tick_now;
-1034   3      
-1035   3            if (signalReceived)
-1036   3            {
-1037   4              sbusData[0].raw = (rcData[0].raw * 16) / 10 - 1408;
-1038   4              sbusData[1].raw = (rcData[1].raw * 16) / 10 - 1408;
-1039   4              sbusData[2].raw = (rcData[2].raw * 16) / 10 - 1408;
-1040   4              sbusData[3].raw = (rcData[3].raw * 16) / 10 - 1408;
-1041   4              sbusData[4].raw = (rcData[4].raw * 16) / 10 - 1408;
-1042   4              sbusData[5].raw = (rcData[5].raw * 16) / 10 - 1408;
-1043   4              sbusData[6].raw = (rcData[6].raw * 16) / 10 - 1408;
-C51 COMPILER V9.60.7.0   FLYSKY2A                                                          04/10/2024 17:45:32 PAGE 18  
+1019   3            u16 stepOver = (tick_now - timeLastPacket) / (3850 * 2); // flySky2ATimings.packet;
+1020   3            timeLastPacket = (stepOver > 1) ? (tick_now) : (timeLastPacket + timeout);
+1021   3      
+1022   3            A7105Strobe(A7105_STANDBY);
+1023   3            A7105WriteReg(A7105_0F_CHANNEL, stepChannel(stepOver % FS_2A_FREQ_CHANNEL_COUNT));
+1024   3            A7105Strobe(A7105_RX);
+1025   3      
+1026   3            if (countTimeout > 31)
+1027   3            {           // 连续丢了32个包
+1028   4              timeout = 5775 * 2; // flySky2ATimings.syncPacket;
+1029   4            }
+1030   3            else
+1031   3            {
+1032   4              timeout = 3850 * 2; // flySky2ATimings.packet;
+1033   4              countTimeout++;
+1034   4            }
+1035   3          }
+1036   2      
+1037   2          // 101包的时间,统计误码率,并启动发送回传包
+1038   2          if ((cnt33ms - cntLastCal) >= 12) // 3.85*101=388.85/32.768=11.867
+1039   2          {
+1040   3            cntLastCal = cnt33ms;
+1041   3      
+1042   3            // 误码率统计
+1043   3            errorRate = (countPacket >= 100) ? (0) : (100 - countPacket);
+C51 COMPILER V9.60.7.0   FLYSKY2A                                                          04/10/2024 18:20:47 PAGE 18  
 
-1044   4              sbusData[7].raw = (rcData[7].raw * 16) / 10 - 1408;
-1045   4      
-1046   4              sbus_buffer[0] = sbusData[0].parse.l;
-1047   4              sbus_buffer[1] = sbusData[0].parse.h | (sbusData[1].parse.l) << 3;
-1048   4              sbus_buffer[2] = ((sbusData[1].raw) >> 5) | (sbusData[2].parse.l << 6);
-1049   4              sbus_buffer[3] = ((sbusData[2].raw) >> 2);
-1050   4              sbus_buffer[4] = ((sbusData[2].raw) >> 10) | (sbusData[3].parse.l << 1);
-1051   4              sbus_buffer[5] = ((sbusData[3].raw) >> 7) | (sbusData[4].parse.l << 4);
-1052   4              sbus_buffer[6] = ((sbusData[4].raw) >> 4) | (sbusData[5].parse.l << 7);
-1053   4              sbus_buffer[7] = ((sbusData[5].raw) >> 1);
-1054   4              sbus_buffer[8] = ((sbusData[5].raw) >> 9) | (sbusData[6].parse.l << 2);
-1055   4              sbus_buffer[9] = ((sbusData[6].raw) >> 6) | (sbusData[7].parse.l << 5);
-1056   4              sbus_buffer[10] = ((sbusData[7].raw) >> 3);
-1057   4            }
-1058   3      
-1059   3            // 启动SBUS第一个字节
-1060   3            SBUS_PUTC(0x0F);
-1061   3            sbus_cnt = 0;
-1062   3            sbus_busy = 1;
-1063   3          }
-1064   2        }
-1065   1      }
-1066          /////////////////////////////////////////////////////////////////////////////////
-1067          // 中断
-1068          /////////////////////////////////////////////////////////////////////////////////
-1069          void uart_isr() interrupt 4
-1070          {
-1071   1        if (TI) // 发送完成
-1072   1        {
-1073   2          TI = 0;
-1074   2          if (sbus_cnt < 22)
-1075   2          {
-1076   3            SBUS_PUTC(sbus_buffer[sbus_cnt]);
-1077   3            sbus_cnt++;
-1078   3          }
-1079   2          else if (sbus_cnt == 22) //
-1080   2          {
-1081   3            SBUS_PUTC(0x00);
-1082   3            sbus_cnt++;
-1083   3          }
-1084   2          else if (sbus_cnt == 23) // endbyte
-1085   2          {
-1086   3            SBUS_PUTC(0x00);
-1087   3            sbus_cnt++;
-1088   3          }
-1089   2          else
-1090   2          {
-1091   3            sbus_busy = 0;
-1092   3          }
-1093   2        }
-1094   1      
-1095   1        if (RI)
-1096   1        {
-1097   2          RI = 0;
-1098   2        }
-1099   1      }
-1100          
-1101          //@24M,12T
-1102          #define GET_CHANNEL_HT(_us) (0x10000 - (((_us) << 1) - 800))
-1103          #define GET_CHANNEL_LT(_us) (0x10000 - ((_us) << 1))
-1104          void tim0_isr() interrupt 1
-1105          {
-C51 COMPILER V9.60.7.0   FLYSKY2A                                                          04/10/2024 17:45:32 PAGE 19  
+1044   3            countPacket = 0;
+1045   3      
+1046   3            // 获取一次电压
+1047   3            adc_voltage = ADC_RES;
+1048   3            ADC_BEGIN(0);
+1049   3            // 发送回传包
+1050   3            sendTelemetry = 1;
+1051   3          }
+1052   2      
+1053   2          //
+1054   2          if (errorRate > 80) // 错误率达80%
+1055   2          {
+1056   3            if (cnt33ms_led >= 400 / 33) // 250ms慢闪，信号丢失
+1057   3            {
+1058   4              cnt33ms_led = 0;
+1059   4              LED = !LED;
+1060   4            }
+1061   3          }
+1062   2          else // 通信正常，常亮
+1063   2          {
+1064   3            LED = 0;
+1065   3          }
+1066   2      
+1067   2          // 14ms发一次sbus数据
+1068   2          if ((tick_now - timeLastSBUSPacket) > 14000 * 2)
+1069   2          {
+1070   3            timeLastSBUSPacket = tick_now;
+1071   3      
+1072   3            if (signalReceived)
+1073   3            {
+1074   4              sbusData[0].raw = (rcData[0].raw * 16) / 10 - 1408;
+1075   4              sbusData[1].raw = (rcData[1].raw * 16) / 10 - 1408;
+1076   4              sbusData[2].raw = (rcData[2].raw * 16) / 10 - 1408;
+1077   4              sbusData[3].raw = (rcData[3].raw * 16) / 10 - 1408;
+1078   4              sbusData[4].raw = (rcData[4].raw * 16) / 10 - 1408;
+1079   4              sbusData[5].raw = (rcData[5].raw * 16) / 10 - 1408;
+1080   4              sbusData[6].raw = (rcData[6].raw * 16) / 10 - 1408;
+1081   4              sbusData[7].raw = (rcData[7].raw * 16) / 10 - 1408;
+1082   4      
+1083   4              sbus_buffer[0] = sbusData[0].parse.l;
+1084   4              sbus_buffer[1] = sbusData[0].parse.h | (sbusData[1].parse.l) << 3;
+1085   4              sbus_buffer[2] = ((sbusData[1].raw) >> 5) | (sbusData[2].parse.l << 6);
+1086   4              sbus_buffer[3] = ((sbusData[2].raw) >> 2);
+1087   4              sbus_buffer[4] = ((sbusData[2].raw) >> 10) | (sbusData[3].parse.l << 1);
+1088   4              sbus_buffer[5] = ((sbusData[3].raw) >> 7) | (sbusData[4].parse.l << 4);
+1089   4              sbus_buffer[6] = ((sbusData[4].raw) >> 4) | (sbusData[5].parse.l << 7);
+1090   4              sbus_buffer[7] = ((sbusData[5].raw) >> 1);
+1091   4              sbus_buffer[8] = ((sbusData[5].raw) >> 9) | (sbusData[6].parse.l << 2);
+1092   4              sbus_buffer[9] = ((sbusData[6].raw) >> 6) | (sbusData[7].parse.l << 5);
+1093   4              sbus_buffer[10] = ((sbusData[7].raw) >> 3);
+1094   4            }
+1095   3      
+1096   3            // 启动SBUS第一个字节
+1097   3            SBUS_PUTC(0x0F);
+1098   3            sbus_cnt = 0;
+1099   3            sbus_busy = 1;
+1100   3          }
+1101   2        }
+1102   1      }
+1103          /////////////////////////////////////////////////////////////////////////////////
+1104          // 中断
+1105          /////////////////////////////////////////////////////////////////////////////////
+C51 COMPILER V9.60.7.0   FLYSKY2A                                                          04/10/2024 18:20:47 PAGE 19  
 
-1106   1        data halfword_t ppm_ht;
-1107   1        static bit next_level = 0;
-1108   1        static data u8 ppm_cnt = 0;
-1109   1        PPM_OUT = next_level;
-1110   1      
-1111   1        if (next_level) // 当前输出1
-1112   1        {
-1113   2          TL0 = GET_CHANNEL_LT(400);
-1114   2          TH0 = GET_CHANNEL_LT(400) >> 8;
-1115   2          next_level = 0;
-1116   2        }
-1117   1        else // 当前输出0
-1118   1        {
-1119   2          if (ppm_cnt < 8)
-1120   2          {
-1121   3            ppm_ht.raw = GET_CHANNEL_HT(rcData[ppm_cnt].raw);
-1122   3            ppm_cnt++;
-1123   3          }
-1124   2          else
-1125   2          {
-1126   3            ppm_ht.raw = GET_CHANNEL_LT(3000); // 3ms同步电平
-1127   3            ppm_cnt = 0;
-1128   3          }
-1129   2          TL0 = ppm_ht.parse.l, TH0 = ppm_ht.parse.h;
-1130   2          next_level = 1;
-1131   2        }
-1132   1      }
-1133          
-1134          void PCA_isr() interrupt 7
-1135          {
-1136   1        CF = 0; // 清除中断标志
-1137   1        cnt33ms++;
-1138   1        cnt33ms_led++;
-1139   1      }
+1106          void uart_isr() interrupt 4
+1107          {
+1108   1        if (TI) // 发送完成
+1109   1        {
+1110   2          TI = 0;
+1111   2          if (sbus_cnt < 22)
+1112   2          {
+1113   3            SBUS_PUTC(sbus_buffer[sbus_cnt]);
+1114   3            sbus_cnt++;
+1115   3          }
+1116   2          else if (sbus_cnt == 22) //
+1117   2          {
+1118   3            SBUS_PUTC(0x00);
+1119   3            sbus_cnt++;
+1120   3          }
+1121   2          else if (sbus_cnt == 23) // endbyte
+1122   2          {
+1123   3            SBUS_PUTC(0x00);
+1124   3            sbus_cnt++;
+1125   3          }
+1126   2          else
+1127   2          {
+1128   3            sbus_busy = 0;
+1129   3          }
+1130   2        }
+1131   1      
+1132   1        if (RI)
+1133   1        {
+1134   2          RI = 0;
+1135   2        }
+1136   1      }
+1137          /*
+1138          //@24M,12T
+1139          #define GET_CHANNEL_HT(_us) (0x10000 - (((_us) << 1) - 800))
+1140          #define GET_CHANNEL_LT(_us) (0x10000 - ((_us) << 1))
+1141          void tim0_isr() interrupt 1
+1142          {
+1143            data halfword_t ppm_ht;
+1144            static bit next_level = 0;
+1145            static data u8 ppm_cnt = 0;
+1146            PPM_OUT = next_level;
+1147          
+1148            if (next_level) // 当前输出1
+1149            {
+1150              TL0 = GET_CHANNEL_LT(400);
+1151              TH0 = GET_CHANNEL_LT(400) >> 8;
+1152              next_level = 0;
+1153            }
+1154            else // 当前输出0
+1155            {
+1156              if (ppm_cnt < 8)
+1157              {
+1158                ppm_ht.raw = GET_CHANNEL_HT(rcData[ppm_cnt].raw);
+1159                ppm_cnt++;
+1160              }
+1161              else
+1162              {
+1163                ppm_ht.raw = GET_CHANNEL_LT(3000); // 3ms同步电平
+1164                ppm_cnt = 0;
+1165              }
+1166              TL0 = ppm_ht.parse.l, TH0 = ppm_ht.parse.h;
+1167              next_level = 1;
+C51 COMPILER V9.60.7.0   FLYSKY2A                                                          04/10/2024 18:20:47 PAGE 20  
+
+1168            }
+1169          }
+1170          */
+1171          
+1172          void ET0_ISR() interrupt 1 // 定时器0用作信号输出
+1173          {
+1174   1        PWM_cnt++;
+1175   1        switch (PWM_cnt)
+1176   1        {
+1177   2        case 1:
+1178   2          if (CH1_PWM) // PWM输出 0.256ms ~3.9KHz
+1179   2          {
+1180   3            PCA_PWM2 = (rcData[0].raw < 1100) ? 0x03 : 0x00;                 // 死区100(10%)
+1181   3            CCAP2H = (rcData[0].raw > 1980) ? 0x00 : ~((rcData[0].raw - 1000) * 32 / 125); // 10%~98%(100%)
+1182   3          }                                          // CCAP2L
+1183   2          else if (CH1_SW)                                   // 输出电平信号
+1184   2            CH1 = (rcData[0].raw < 1500) ? 0 : 1;
+1185   2          else // 输出舵量
+1186   2            CH1 = 1;
+1187   2          // u16_TIMER_12T_us(2500-rcData[0].raw)
+1188   2          temp = 0x20000 - 2500 * 2 - temp; // 2500us*8/周期
+1189   2          TL0 = temp, TH0 = temp >> 8;    // 1000~2000/脉宽
+1190   2          break;
+1191   2      
+1192   2        case 2:
+1193   2          if (!CH1_PWM && !CH1_SW) //!&&
+1194   2            CH1 = 0;
+1195   2      
+1196   2          temp = u16_TIMER_12T_us(rcData[1].raw); // 1000~2000/值
+1197   2          TL0 = temp, TH0 = temp >> 8;
+1198   2          break;
+1199   2      
+1200   2        case 3:
+1201   2          if (CH2_PWM)
+1202   2          {
+1203   3            PCA_PWM1 = (rcData[1].raw < 1100) ? 0x03 : 0x00;
+1204   3            CCAP1H = (rcData[1].raw > 1980) ? 0x00 : ~((rcData[1].raw - 1000) * 32 / 125);
+1205   3          }
+1206   2          else if (CH2_SW)
+1207   2            CH2 = (rcData[1].raw < 1500) ? 0 : 1;
+1208   2          else
+1209   2            CH2 = 1;
+1210   2      
+1211   2          temp = 0x20000 - 2500 * 2 - temp;
+1212   2          TL0 = temp, TH0 = temp >> 8;
+1213   2          break;
+1214   2      
+1215   2        case 4:
+1216   2          if (!CH2_PWM && !CH2_SW)
+1217   2            CH2 = 0;
+1218   2      
+1219   2          temp = u16_TIMER_12T_us(rcData[2].raw);
+1220   2          TL0 = temp, TH0 = temp >> 8;
+1221   2          break;
+1222   2      
+1223   2        case 5:
+1224   2          if (CH3_SW)
+1225   2            CH3 = (rcData[2].raw < 1500) ? 0 : 1;
+1226   2          else
+1227   2            CH3 = 1;
+1228   2      
+1229   2          temp = 0x20000 - 2500 * 2 - temp;
+C51 COMPILER V9.60.7.0   FLYSKY2A                                                          04/10/2024 18:20:47 PAGE 21  
+
+1230   2          TL0 = temp, TH0 = temp >> 8;
+1231   2          break;
+1232   2      
+1233   2        case 6:
+1234   2          if (!CH3_SW)
+1235   2            CH3 = 0;
+1236   2      
+1237   2          temp = u16_TIMER_12T_us(rcData[3].raw);
+1238   2          TL0 = temp, TH0 = temp >> 8;
+1239   2          break;
+1240   2      
+1241   2        case 7:
+1242   2          if (CH4_SW)
+1243   2            CH4 = (rcData[3].raw < 1500) ? 0 : 1;
+1244   2          else
+1245   2            CH4 = 1;
+1246   2      
+1247   2          temp = 0x20000 - 2500 * 2 - temp;
+1248   2          TL0 = temp, TH0 = temp >> 8;
+1249   2          break;
+1250   2      
+1251   2        case 8:
+1252   2          if (!CH4_SW)
+1253   2            CH4 = 0;
+1254   2      
+1255   2          temp = u16_TIMER_12T_us(rcData[4].raw);
+1256   2          TL0 = temp, TH0 = temp >> 8;
+1257   2          break;
+1258   2      
+1259   2        case 9:
+1260   2          if (CH5_SW)
+1261   2            CH5 = (rcData[4].raw < 1500) ? 0 : 1;
+1262   2          else
+1263   2            CH5 = 1;
+1264   2      
+1265   2          temp = 0x20000 - 2500 * 2 - temp;
+1266   2          TL0 = temp, TH0 = temp >> 8;
+1267   2          break;
+1268   2      
+1269   2        case 10:
+1270   2          if (!CH5_SW)
+1271   2            CH5 = 0;
+1272   2      
+1273   2          temp = u16_TIMER_12T_us(rcData[5].raw);
+1274   2          TL0 = temp, TH0 = temp >> 8;
+1275   2          break;
+1276   2      
+1277   2        case 11:
+1278   2          if (CH6_SW)
+1279   2            CH6 = (rcData[5].raw < 1500) ? 0 : 1;
+1280   2          else
+1281   2            CH6 = 1;
+1282   2      
+1283   2          temp = 0x20000 - 2500 * 2 * 3 - temp;
+1284   2          TL0 = temp, TH0 = temp >> 8;
+1285   2          break;
+1286   2      
+1287   2        case 12:
+1288   2          if (!CH6_SW)
+1289   2            CH6 = 0;
+1290   2      
+1291   2          temp = u16_TIMER_12T_us(rcData[0].raw);
+C51 COMPILER V9.60.7.0   FLYSKY2A                                                          04/10/2024 18:20:47 PAGE 22  
+
+1292   2          TL0 = temp, TH0 = temp >> 8;
+1293   2          PWM_cnt = 0;
+1294   2          break;
+1295   2      
+1296   2          // case 13:
+1297   2          //  if (CH7_SW)
+1298   2          //    CH7 = (rcData[6] < 500) ? 0 : 1;
+1299   2          //  else
+1300   2          //    CH7 = 1;
+1301   2      
+1302   2          //  temp = u16_TIMER_12T_us(rcData[0].raw);
+1303   2          //  TL0 = temp, TH0 = temp >> 8;
+1304   2          //  break;
+1305   2      
+1306   2          // case 14:
+1307   2          //  if (!CH7_SW)
+1308   2          //    CH7 = 0;
+1309   2      
+1310   2          //  temp = 64725 - rcData[7] * 27 / 20;
+1311   2          //  TL0 = temp, TH0 = temp >> 8;
+1312   2          //  break;
+1313   2      
+1314   2          // case 15:
+1315   2          //  if (CH8_SW)
+1316   2          //    CH8 = (rcData[7] < 500) ? 0 : 1;
+1317   2          //  else
+1318   2          //    CH8 = 1;
+1319   2      
+1320   2          //  temp = u16_TIMER_12T_us(2500 - rcData[].raw);
+1321   2          //  TL0 = temp, TH0 = temp >> 8;
+1322   2          //  break;
+1323   2      
+1324   2          // case 16:
+1325   2          //  if (!CH8_SW)
+1326   2          //    CH8 = 0;
+1327   2      
+1328   2          //  temp = 64725 - rcData[0] * 27 / 20;
+1329   2          //  TL0 = temp, TH0 = temp >> 8;
+1330   2          //  PWM_cnt = 0;
+1331   2          //  break;
+1332   2        }
+1333   1      }
+1334          
+1335          void PCA_isr() interrupt 7
+1336          {
+1337   1        CF = 0; // 清除中断标志
+1338   1        cnt33ms++;
+1339   1        cnt33ms_led++;
+1340   1      }
+*** WARNING C294 IN LINE 1184 OF flySky2A.c: unreachable code
+*** WARNING C294 IN LINE 1194 OF flySky2A.c: unreachable code
+*** WARNING C294 IN LINE 1207 OF flySky2A.c: unreachable code
+*** WARNING C294 IN LINE 1217 OF flySky2A.c: unreachable code
+*** WARNING C294 IN LINE 1225 OF flySky2A.c: unreachable code
+*** WARNING C294 IN LINE 1243 OF flySky2A.c: unreachable code
+*** WARNING C294 IN LINE 1261 OF flySky2A.c: unreachable code
+*** WARNING C294 IN LINE 1279 OF flySky2A.c: unreachable code
 
 
 MODULE INFORMATION:   STATIC OVERLAYABLE
-   CODE SIZE        =   2930    ----
+   CODE SIZE        =   3226    ----
    CONSTANT SIZE    =     52    ----
+C51 COMPILER V9.60.7.0   FLYSKY2A                                                          04/10/2024 18:20:47 PAGE 23  
+
    XDATA SIZE       =   ----    ----
    PDATA SIZE       =     54      34
-   DATA SIZE        =     86       2
+   DATA SIZE        =     88    ----
    IDATA SIZE       =   ----    ----
-   BIT SIZE         =      5       1
+   BIT SIZE         =      4       1
 END OF MODULE INFORMATION.
 
 
-C51 COMPILATION COMPLETE.  0 WARNING(S),  0 ERROR(S)
+C51 COMPILATION COMPLETE.  8 WARNING(S),  0 ERROR(S)

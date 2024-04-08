@@ -8,7 +8,7 @@
 /////////////////////////////////////////////////////
 sbit LED = P1 ^ 0;
 sbit KEY = P3 ^ 3;
-sbit PPM_OUT = P3 ^ 0;
+// sbit PPM_OUT = P3 ^ 0;
 
 // 不可更改
 // sbit A7105_SCK	= P1^5;
@@ -18,6 +18,12 @@ sbit PPM_OUT = P3 ^ 0;
 
 sbit A7105_CS = P1 ^ 2;
 
+sbit CH1 = P3 ^ 7;
+sbit CH2 = P3 ^ 6;
+sbit CH3 = P3 ^ 4;
+sbit CH4 = P3 ^ 3;
+sbit CH5 = P3 ^ 2;
+sbit CH6 = P3 ^ 0;
 /////////////////////////////////////////////////////
 // 数据类型
 /////////////////////////////////////////////////////
@@ -48,6 +54,18 @@ typedef union
 // #define FOSC_M 30			//晶振频率(M)
 // #define FOSC_M 20			//晶振频率(M)
 #define FOSC_M 24 // 晶振频率(M)
+
+typedef enum
+{
+	CH1_PWM = 1,
+	CH2_PWM = 1,
+	CH1_SW = 0,
+	CH2_SW = 0,
+	CH3_SW = 0,
+	CH4_SW = 0,
+	CH5_SW = 0,
+	CH6_SW = 0,
+} CH_Ctrl;
 
 //
 #define _BIT(_bit) (1 << _bit)
@@ -286,6 +304,9 @@ data tick_t timeLastSBUSPacket;
 
 data u8 cnt33ms = 0;	 // 32.768ms
 data u8 cnt33ms_led = 0; // 32.768ms
+
+data u8 PWM_cnt;
+data u16 temp;
 
 bit restart;
 data u8 timeBindRequest = 0;
@@ -567,9 +588,10 @@ void Timer0_Init()
 	AUXR &= ~AUXR_T0x12; // 12T
 	// AUXR |= AUXR_T0x12;	 // 1T
 	TMOD &= ~(0x0F); // 16位自动重载
-	TL0 = u16_TIMER_12T_us(400);
-	TH0 = u16_TIMER_12T_us(400) >> 8; // 4ms ??0.4ms
+	// TL0 = u16_TIMER_12T_us(400);
+	// TH0 = u16_TIMER_12T_us(400) >> 8; // 4ms ??0.4ms
 
+	PT0 = 1; // T0中断高优先
 	ET0 = 1; // 允许T0中断
 	EA = 1;	 // 打开总中断
 	TR0 = 1; // 开启T0定时器
@@ -591,8 +613,14 @@ void PCA_Init()
 				  // 16位计数器
 	CR = 1;		  // 开启PCA计数器
 
-	CCAPM0 = 0x10; // 下降沿捕获模式/禁止捕获中断(PCA模块0)
-				   // (可测得从低电平开始的整个周期)
+	CCAPM0 = 0x10;	 // 下降沿捕获模式/禁止捕获中断(PCA模块0)
+					 // (可测得从低电平开始的整个周期)
+	PCA_PWM2 = 0x03; // (PWM寄存器)
+	PCA_PWM1 = 0x03; // 8位PWM/始终低电平
+	if (CH1_PWM)
+		CCAPM2 = 0x42; // PWM模式(PCA模块1,2)使能
+	if (CH2_PWM)
+		CCAPM1 = 0x42;
 }
 /********************ADC*****************/
 #define ADC_POWER 0x80	 // ADC电源控制位
@@ -885,6 +913,14 @@ void FS_2A_Init()
 }
 
 ////////////////////////////////////////////////
+void PIN_Init()
+{
+	CH1 = 0, CH2 = 0, CH3 = 0;
+	CH4 = 0, CH5 = 0, CH6 = 0;
+	P3M0 = 0xDD;
+	P1M1 = 0x40;
+}
+
 #define initial()    \
 	UartInit_SBUS(); \
 	ADC_Init();      \
@@ -892,7 +928,8 @@ void FS_2A_Init()
 	Timer0_Init();   \
 	SPI_Init();      \
 	A7105_Init();    \
-	FS_2A_Init();
+	FS_2A_Init();    \
+	PIN_Init();
 
 ////////////////////////////////////////////////
 
@@ -1097,7 +1134,7 @@ void uart_isr() interrupt 4
 		RI = 0;
 	}
 }
-
+/*
 //@24M,12T
 #define GET_CHANNEL_HT(_us) (0x10000 - (((_us) << 1) - 800))
 #define GET_CHANNEL_LT(_us) (0x10000 - ((_us) << 1))
@@ -1128,6 +1165,170 @@ void tim0_isr() interrupt 1
 		}
 		TL0 = ppm_ht.parse.l, TH0 = ppm_ht.parse.h;
 		next_level = 1;
+	}
+}
+*/
+
+void ET0_ISR() interrupt 1 // 定时器0用作信号输出
+{
+	PWM_cnt++;
+	switch (PWM_cnt)
+	{
+	case 1:
+		if (CH1_PWM) // PWM输出 0.256ms ~3.9KHz
+		{
+			PCA_PWM2 = (rcData[0].raw < 1100) ? 0x03 : 0x00;							   // 死区100(10%)
+			CCAP2H = (rcData[0].raw > 1980) ? 0x00 : ~((rcData[0].raw - 1000) * 32 / 125); // 10%~98%(100%)
+		}																				   // CCAP2L
+		else if (CH1_SW)																   // 输出电平信号
+			CH1 = (rcData[0].raw < 1500) ? 0 : 1;
+		else // 输出舵量
+			CH1 = 1;
+		// u16_TIMER_12T_us(2500-rcData[0].raw)
+		temp = 0x20000 - 2500 * 2 - temp; // 2500us*8/周期
+		TL0 = temp, TH0 = temp >> 8;	  // 1000~2000/脉宽
+		break;
+
+	case 2:
+		if (!CH1_PWM && !CH1_SW) //!&&
+			CH1 = 0;
+
+		temp = u16_TIMER_12T_us(rcData[1].raw); // 1000~2000/值
+		TL0 = temp, TH0 = temp >> 8;
+		break;
+
+	case 3:
+		if (CH2_PWM)
+		{
+			PCA_PWM1 = (rcData[1].raw < 1100) ? 0x03 : 0x00;
+			CCAP1H = (rcData[1].raw > 1980) ? 0x00 : ~((rcData[1].raw - 1000) * 32 / 125);
+		}
+		else if (CH2_SW)
+			CH2 = (rcData[1].raw < 1500) ? 0 : 1;
+		else
+			CH2 = 1;
+
+		temp = 0x20000 - 2500 * 2 - temp;
+		TL0 = temp, TH0 = temp >> 8;
+		break;
+
+	case 4:
+		if (!CH2_PWM && !CH2_SW)
+			CH2 = 0;
+
+		temp = u16_TIMER_12T_us(rcData[2].raw);
+		TL0 = temp, TH0 = temp >> 8;
+		break;
+
+	case 5:
+		if (CH3_SW)
+			CH3 = (rcData[2].raw < 1500) ? 0 : 1;
+		else
+			CH3 = 1;
+
+		temp = 0x20000 - 2500 * 2 - temp;
+		TL0 = temp, TH0 = temp >> 8;
+		break;
+
+	case 6:
+		if (!CH3_SW)
+			CH3 = 0;
+
+		temp = u16_TIMER_12T_us(rcData[3].raw);
+		TL0 = temp, TH0 = temp >> 8;
+		break;
+
+	case 7:
+		if (CH4_SW)
+			CH4 = (rcData[3].raw < 1500) ? 0 : 1;
+		else
+			CH4 = 1;
+
+		temp = 0x20000 - 2500 * 2 - temp;
+		TL0 = temp, TH0 = temp >> 8;
+		break;
+
+	case 8:
+		if (!CH4_SW)
+			CH4 = 0;
+
+		temp = u16_TIMER_12T_us(rcData[4].raw);
+		TL0 = temp, TH0 = temp >> 8;
+		break;
+
+	case 9:
+		if (CH5_SW)
+			CH5 = (rcData[4].raw < 1500) ? 0 : 1;
+		else
+			CH5 = 1;
+
+		temp = 0x20000 - 2500 * 2 - temp;
+		TL0 = temp, TH0 = temp >> 8;
+		break;
+
+	case 10:
+		if (!CH5_SW)
+			CH5 = 0;
+
+		temp = u16_TIMER_12T_us(rcData[5].raw);
+		TL0 = temp, TH0 = temp >> 8;
+		break;
+
+	case 11:
+		if (CH6_SW)
+			CH6 = (rcData[5].raw < 1500) ? 0 : 1;
+		else
+			CH6 = 1;
+
+		temp = 0x20000 - 2500 * 2 * 3 - temp;
+		TL0 = temp, TH0 = temp >> 8;
+		break;
+
+	case 12:
+		if (!CH6_SW)
+			CH6 = 0;
+
+		temp = u16_TIMER_12T_us(rcData[0].raw);
+		TL0 = temp, TH0 = temp >> 8;
+		PWM_cnt = 0;
+		break;
+
+		// case 13:
+		// 	if (CH7_SW)
+		// 		CH7 = (rcData[6] < 500) ? 0 : 1;
+		// 	else
+		// 		CH7 = 1;
+
+		// 	temp = u16_TIMER_12T_us(rcData[0].raw);
+		// 	TL0 = temp, TH0 = temp >> 8;
+		// 	break;
+
+		// case 14:
+		// 	if (!CH7_SW)
+		// 		CH7 = 0;
+
+		// 	temp = 64725 - rcData[7] * 27 / 20;
+		// 	TL0 = temp, TH0 = temp >> 8;
+		// 	break;
+
+		// case 15:
+		// 	if (CH8_SW)
+		// 		CH8 = (rcData[7] < 500) ? 0 : 1;
+		// 	else
+		// 		CH8 = 1;
+
+		// 	temp = u16_TIMER_12T_us(2500 - rcData[].raw);
+		// 	TL0 = temp, TH0 = temp >> 8;
+		// 	break;
+
+		// case 16:
+		// 	if (!CH8_SW)
+		// 		CH8 = 0;
+
+		// 	temp = 64725 - rcData[0] * 27 / 20;
+		// 	TL0 = temp, TH0 = temp >> 8;
+		// 	PWM_cnt = 0;
+		// 	break;
 	}
 }
 
