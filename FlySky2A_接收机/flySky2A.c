@@ -6,8 +6,8 @@
 /////////////////////////////////////////////////////
 // 引脚
 /////////////////////////////////////////////////////
-sbit LED = P1 ^ 0;
-sbit KEY = P3 ^ 3;
+sbit LED = P1 ^ 7;
+sbit KEY = P3 ^ 1;
 // sbit PPM_OUT = P3 ^ 0;
 
 // 不可更改
@@ -20,10 +20,10 @@ sbit A7105_CS = P1 ^ 2;
 
 sbit CH1 = P3 ^ 7;
 sbit CH2 = P3 ^ 6;
-sbit CH3 = P3 ^ 4;
-sbit CH4 = P3 ^ 3;
-sbit CH5 = P3 ^ 2;
-sbit CH6 = P3 ^ 0;
+sbit CH5 = P3 ^ 4;
+sbit CH6 = P3 ^ 3;
+sbit CH3 = P3 ^ 2;
+sbit CH4 = P3 ^ 0;
 /////////////////////////////////////////////////////
 // 数据类型
 /////////////////////////////////////////////////////
@@ -609,6 +609,7 @@ void PCA_Init()
 			  // 清除模块中断标志
 	CL = 0; // 复位PCA计数器寄存器
 	CH = 0;
+	P_SW1 = 0x10; // PCA(PWM)切换到P3(.5/6/7)/Serial_1切换到P3(.0_Rx/1_Tx)
 	CMOD = CF_EN; // PCA时钟 12T/使能PCA溢出中断
 				  // 16位计数器
 	CR = 1;		  // 开启PCA计数器
@@ -636,10 +637,10 @@ void PCA_Init()
 
 void ADC_Init()
 {
-	P1ASF = 0x00;						 // 设置P1.0口为A/D口
+	P1ASF = 0x40;						 // 设置P1.6口为A/D口
 	ADC_RES = 0;						 // 清除结果寄存器
 	ADC_CONTR = ADC_POWER | ADC_SPEEDLL; // 选择P1.0为A/D输入(默认)
-	ADC_BEGIN(0);						 //?
+	ADC_BEGIN(6);						 //?
 }
 
 ////////////////////////////////////////////////
@@ -867,6 +868,10 @@ void FS_2A_Connect()
 	while (RF_ChannelMap[0] == 0)
 	{
 		// LED_flash(100);
+		LED = 0;
+		Delay100ms();
+		LED = 1;
+		Delay100ms();
 		if (CCF0)
 		{
 			CCF0 = 0;
@@ -901,7 +906,8 @@ void FS_2A_Connect()
 
 void FS_2A_Init()
 {
-	KEY = 1;					  // 对频按键
+	KEY = 1; // 对频按键
+	CH3 = 0;
 	RxID = *((u32 *)ID_ADDR_RAM); // 使用STC的ID号前4个字节作为rxID
 	RFconfig_Load();
 	if (restart | ~KEY)
@@ -1045,7 +1051,7 @@ void main()
 
 			// 获取一次电压
 			adc_voltage = ADC_RES;
-			ADC_BEGIN(0);
+			ADC_BEGIN(6);
 			// 发送回传包
 			sendTelemetry = 1;
 		}

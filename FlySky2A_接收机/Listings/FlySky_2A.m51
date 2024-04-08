@@ -1,4 +1,4 @@
-BL51 BANKED LINKER/LOCATER V6.22.4.0                                                    04/10/2024  18:20:48  PAGE 1
+BL51 BANKED LINKER/LOCATER V6.22.4.0                                                    04/10/2024  18:22:57  PAGE 1
 
 
 BL51 BANKED LINKER/LOCATER V6.22.4.0, INVOKED BY:
@@ -59,39 +59,39 @@ LINK MAP OF MODULE:  .\Objects\FlySky_2A (FLYSKY2A)
             CODE    003EH     0446H     UNIT         ?PR?MAIN?FLYSKY2A
             CODE    0484H     02FBH     UNIT         ?C?LIB_CODE
             CODE    077FH     0170H     UNIT         ?PR?ET0_ISR?FLYSKY2A
-BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  04/10/2024  18:20:48  PAGE 2
+BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  04/10/2024  18:22:57  PAGE 2
 
 
             CODE    08EFH     00E4H     UNIT         ?PR?A7105READID?FLYSKY2A
             CODE    09D3H     00E0H     UNIT         ?PR?_BUILDANDWRITETELEMETRY?FLYSKY2A
-            CODE    0AB3H     00A7H     UNIT         ?PR?A7105_INIT?FLYSKY2A
-            CODE    0B5AH     00A7H     UNIT         ?PR?FS_2A_CONNECT?FLYSKY2A
-            CODE    0C01H     008CH     UNIT         ?C_C51STARTUP
-            CODE    0C8DH     005AH     UNIT         ?PR?UART_ISR?FLYSKY2A
-            CODE    0CE7H     0052H     UNIT         ?PR?_A7105READFIFO?FLYSKY2A
-            CODE    0D39H     0051H     UNIT         ?PR?A7105CONFIG?FLYSKY2A
-            CODE    0D8AH     004EH     UNIT         ?PR?_A7105WRITEFIFO?FLYSKY2A
-            CODE    0DD8H     004BH     UNIT         ?PR?_EEPROM_WRITE?FLYSKY2A
-            CODE    0E23H     0046H     UNIT         ?PR?FS_2A_INIT?FLYSKY2A
-            CODE    0E69H     0044H     UNIT         ?PR?_EEPROM_READ?FLYSKY2A
-            CODE    0EADH     003FH     UNIT         ?C_INITSEG
-            CODE    0EECH     003EH     UNIT         ?PR?RFCONFIG_LOAD?FLYSKY2A
-            CODE    0F2AH     003AH     UNIT         ?PR?RFCONFIG_SAVE?FLYSKY2A
-            CODE    0F64H     0034H     UNIT         ?CO?FLYSKY2A
-            CODE    0F98H     0022H     UNIT         ?PR?_A7105WRITEREG?FLYSKY2A
-            CODE    0FBAH     001FH     UNIT         ?PR?_A7105READREG?FLYSKY2A
-            CODE    0FD9H     001CH     UNIT         ?PR?PCA_INIT?FLYSKY2A
-            CODE    0FF5H     0019H     UNIT         ?PR?_EEPROM_WRITE_BYTE?FLYSKY2A
-            CODE    100EH     0018H     UNIT         ?PR?_EEPROM_READ_BYTE?FLYSKY2A
-            CODE    1026H     0012H     UNIT         ?PR?MICROS?FLYSKY2A
-            CODE    1038H     0011H     UNIT         ?PR?UARTINIT_SBUS?FLYSKY2A
-            CODE    1049H     000FH     UNIT         ?PR?DELAY500MS?FLYSKY2A
-            CODE    1058H     000FH     UNIT         ?PR?DELAY100MS?FLYSKY2A
-            CODE    1067H     000FH     UNIT         ?PR?TIMER0_INIT?FLYSKY2A
-            CODE    1076H     000DH     UNIT         ?PR?IAP_IDLE?FLYSKY2A
-            CODE    1083H     000DH     UNIT         ?PR?_STEPCHANNEL?FLYSKY2A
-            CODE    1090H     000CH     UNIT         ?PR?ADC_INIT?FLYSKY2A
-            CODE    109CH     0007H     UNIT         ?PR?PCA_ISR?FLYSKY2A
+            CODE    0AB3H     00AAH     UNIT         ?PR?FS_2A_CONNECT?FLYSKY2A
+            CODE    0B5DH     00A0H     UNIT         ?PR?A7105_INIT?FLYSKY2A
+            CODE    0BFDH     008CH     UNIT         ?C_C51STARTUP
+            CODE    0C89H     005AH     UNIT         ?PR?UART_ISR?FLYSKY2A
+            CODE    0CE3H     0052H     UNIT         ?PR?_A7105READFIFO?FLYSKY2A
+            CODE    0D35H     0051H     UNIT         ?PR?A7105CONFIG?FLYSKY2A
+            CODE    0D86H     004EH     UNIT         ?PR?_A7105WRITEFIFO?FLYSKY2A
+            CODE    0DD4H     004BH     UNIT         ?PR?_EEPROM_WRITE?FLYSKY2A
+            CODE    0E1FH     0048H     UNIT         ?PR?FS_2A_INIT?FLYSKY2A
+            CODE    0E67H     0044H     UNIT         ?PR?_EEPROM_READ?FLYSKY2A
+            CODE    0EABH     003FH     UNIT         ?C_INITSEG
+            CODE    0EEAH     003EH     UNIT         ?PR?RFCONFIG_LOAD?FLYSKY2A
+            CODE    0F28H     003AH     UNIT         ?PR?RFCONFIG_SAVE?FLYSKY2A
+            CODE    0F62H     0034H     UNIT         ?CO?FLYSKY2A
+            CODE    0F96H     0022H     UNIT         ?PR?_A7105WRITEREG?FLYSKY2A
+            CODE    0FB8H     001FH     UNIT         ?PR?PCA_INIT?FLYSKY2A
+            CODE    0FD7H     001FH     UNIT         ?PR?_A7105READREG?FLYSKY2A
+            CODE    0FF6H     0019H     UNIT         ?PR?_EEPROM_WRITE_BYTE?FLYSKY2A
+            CODE    100FH     0018H     UNIT         ?PR?_EEPROM_READ_BYTE?FLYSKY2A
+            CODE    1027H     0016H     UNIT         ?PR?DELAY100MS?FLYSKY2A
+            CODE    103DH     0012H     UNIT         ?PR?MICROS?FLYSKY2A
+            CODE    104FH     0011H     UNIT         ?PR?UARTINIT_SBUS?FLYSKY2A
+            CODE    1060H     000FH     UNIT         ?PR?DELAY500MS?FLYSKY2A
+            CODE    106FH     000FH     UNIT         ?PR?TIMER0_INIT?FLYSKY2A
+            CODE    107EH     000DH     UNIT         ?PR?IAP_IDLE?FLYSKY2A
+            CODE    108BH     000DH     UNIT         ?PR?ADC_INIT?FLYSKY2A
+            CODE    1098H     000DH     UNIT         ?PR?_STEPCHANNEL?FLYSKY2A
+            CODE    10A5H     0007H     UNIT         ?PR?PCA_ISR?FLYSKY2A
 
 
 
@@ -119,7 +119,7 @@ SEGMENT                                         BIT_GROUP          PDATA_GROUP
   +--> ?PR?_STEPCHANNEL?FLYSKY2A
   +--> ?PR?_A7105READFIFO?FLYSKY2A
   +--> ?PR?_BUILDANDWRITETELEMETRY?FLYSKY2A
-BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  04/10/2024  18:20:48  PAGE 3
+BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  04/10/2024  18:22:57  PAGE 3
 
 
   +--> ?PR?_A7105WRITEREG?FLYSKY2A
@@ -159,6 +159,7 @@ SEGMENT                                         BIT_GROUP          PDATA_GROUP
 ?PR?FS_2A_CONNECT?FLYSKY2A                   -----    -----      -----    -----
   +--> ?CO?FLYSKY2A
   +--> ?PR?_A7105WRITEREG?FLYSKY2A
+  +--> ?PR?DELAY100MS?FLYSKY2A
   +--> ?PR?_A7105READFIFO?FLYSKY2A
   +--> ?PR?_A7105WRITEFIFO?FLYSKY2A
   +--> ?PR?RFCONFIG_SAVE?FLYSKY2A
@@ -178,10 +179,10 @@ SEGMENT                                         BIT_GROUP          PDATA_GROUP
 ?PR?_EEPROM_WRITE_BYTE?FLYSKY2A              -----    -----      -----    -----
   +--> ?PR?IAP_IDLE?FLYSKY2A
 
+BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  04/10/2024  18:22:57  PAGE 4
+
+
 ?PR?_EEPROM_WRITE?FLYSKY2A                   -----    -----      0038H    0007H
-BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  04/10/2024  18:20:48  PAGE 4
-
-
   +--> ?PR?_EEPROM_WRITE_BYTE?FLYSKY2A
 
 ?PR?_BUILDANDWRITETELEMETRY?FLYSKY2A         -----    -----      0038H    0008H
@@ -204,11 +205,11 @@ SYMBOL TABLE OF MODULE:  .\Objects\FlySky_2A (FLYSKY2A)
   D:00A0H         PUBLIC        P2
   D:00B0H         PUBLIC        P3
   D:00C0H         PUBLIC        P4
-  C:109CH         PUBLIC        PCA_isr
-  C:0F2AH         PUBLIC        RFconfig_Save
+  C:10A5H         PUBLIC        PCA_isr
+  C:0F28H         PUBLIC        RFconfig_Save
   B:0020H.0       PUBLIC        waitTx
   D:00C8H         PUBLIC        P5
-  C:0AB3H         PUBLIC        A7105_Init
+  C:0B5DH         PUBLIC        A7105_Init
   B:0090H.2       PUBLIC        A7105_CS
   B:00A8H.7       PUBLIC        EA
   D:00E8H         PUBLIC        P6
@@ -219,11 +220,12 @@ SYMBOL TABLE OF MODULE:  .\Objects\FlySky_2A (FLYSKY2A)
   B:0020H.1       PUBLIC        restart
   D:00F9H         PUBLIC        CH
   D:0027H         PUBLIC        timeout
+  D:00A2H         PUBLIC        P_SW1
   D:00A8H         PUBLIC        IE
   D:0029H         PUBLIC        cnt33ms
   D:00E9H         PUBLIC        CL
   D:00C5H         PUBLIC        IAP_CMD
-  C:1026H         PUBLIC        micros
+  C:103DH         PUBLIC        micros
   D:00FAH         PUBLIC        CCAP0H
   D:00FBH         PUBLIC        CCAP1H
   D:00FCH         PUBLIC        CCAP2H
@@ -237,12 +239,12 @@ SYMBOL TABLE OF MODULE:  .\Objects\FlySky_2A (FLYSKY2A)
   C:077FH         PUBLIC        ET0_ISR
   D:002AH         PUBLIC        countTimeout
   D:00B8H         PUBLIC        IP
+BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  04/10/2024  18:22:57  PAGE 5
+
+
   D:002BH         PUBLIC        txrx_finished_time
   B:0098H.0       PUBLIC        RI
-BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  04/10/2024  18:20:48  PAGE 5
-
-
-  C:0B5AH         PUBLIC        FS_2A_Connect
+  C:0AB3H         PUBLIC        FS_2A_Connect
   C:08EFH         PUBLIC        A7105ReadID
   D:002DH         PUBLIC        PWM_cnt
   B:0098H.1       PUBLIC        TI
@@ -255,36 +257,36 @@ SYMBOL TABLE OF MODULE:  .\Objects\FlySky_2A (FLYSKY2A)
   D:002FH         PUBLIC        timeLastPacket
   D:0031H         PUBLIC        cnt33ms_led
   C:003EH         PUBLIC        main
-  C:0F96H         PUBLIC        RF_BindChannels
-  C:1067H         PUBLIC        Timer0_Init
-  C:0FBAH         PUBLIC        _A7105ReadReg
+  C:0F94H         PUBLIC        RF_BindChannels
+  C:106FH         PUBLIC        Timer0_Init
+  C:0FD7H         PUBLIC        _A7105ReadReg
   D:00BCH         PUBLIC        ADC_CONTR
   D:0099H         PUBLIC        SBUF
-  C:0CE7H         PUBLIC        _A7105ReadFIFO
+  C:0CE3H         PUBLIC        _A7105ReadFIFO
   D:0098H         PUBLIC        SCON
   C:000EH         PUBLIC        _EEPROM_clear
   D:0089H         PUBLIC        TMOD
   D:0088H         PUBLIC        TCON
   D:0032H         PUBLIC        temp
-  C:1076H         PUBLIC        IAP_Idle
+  C:107EH         PUBLIC        IAP_Idle
   D:0034H         PUBLIC        errorRate
   X:0016H         PUBLIC        sbusData
   B:00B0H.7       PUBLIC        CH1
   B:00B0H.6       PUBLIC        CH2
-  C:0F9FH         PUBLIC        _A7105WriteReg
-  B:00B0H.4       PUBLIC        CH3
-  C:1090H         PUBLIC        ADC_Init
-  B:00B0H.3       PUBLIC        CH4
-  B:00B0H.2       PUBLIC        CH5
-  B:00B0H.0       PUBLIC        CH6
+  C:0F9DH         PUBLIC        _A7105WriteReg
+  B:00B0H.2       PUBLIC        CH3
+  C:108BH         PUBLIC        ADC_Init
+  B:00B0H.0       PUBLIC        CH4
+  B:00B0H.4       PUBLIC        CH5
+  B:00B0H.3       PUBLIC        CH6
   D:008EH         PUBLIC        AUXR
   D:00C7H         PUBLIC        IAP_CONTR
-  C:0D8AH         PUBLIC        _A7105WriteFIFO
+  C:0D86H         PUBLIC        _A7105WriteFIFO
   D:0035H         PUBLIC        modeReg
   D:00E0H         PUBLIC        ACC
-  C:0E69H         PUBLIC        _EEPROM_read
+  C:0E67H         PUBLIC        _EEPROM_read
   B:00A8H.1       PUBLIC        ET0
-  C:0FD9H         PUBLIC        PCA_Init
+  C:0FB8H         PUBLIC        PCA_Init
   D:008CH         PUBLIC        TH0
   B:0098H.3       PUBLIC        TB8
   D:00D6H         PUBLIC        T2H
@@ -292,45 +294,45 @@ SYMBOL TABLE OF MODULE:  .\Objects\FlySky_2A (FLYSKY2A)
   D:008AH         PUBLIC        TL0
   X:0026H         PUBLIC        rcData
   D:00D7H         PUBLIC        T2L
-  C:1038H         PUBLIC        UartInit_SBUS
+  C:104FH         PUBLIC        UartInit_SBUS
   B:00B8H.1       PUBLIC        PT0
-  B:0090H.0       PUBLIC        LED
+  B:0090H.7       PUBLIC        LED
   D:0036H         PUBLIC        RF_ChannelMap
   D:00C2H         PUBLIC        IAP_DATA
+BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  04/10/2024  18:22:57  PAGE 6
+
+
   B:0088H.4       PUBLIC        TR0
   D:0046H         PUBLIC        RxID
-BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  04/10/2024  18:20:48  PAGE 6
-
-
-  C:0DD8H         PUBLIC        _EEPROM_write
+  C:0DD4H         PUBLIC        _EEPROM_write
   D:004AH         PUBLIC        TxID
   D:00F3H         PUBLIC        PCA_PWM1
   D:00F4H         PUBLIC        PCA_PWM2
   D:009DH         PUBLIC        P1ASF
   C:0026H         PUBLIC        PIN_Init
-  C:100EH         PUBLIC        _EEPROM_read_byte
-  C:0F64H         PUBLIC        FS_2A_Regs
+  C:100FH         PUBLIC        _EEPROM_read_byte
+  C:0F62H         PUBLIC        FS_2A_Regs
   D:00CDH         PUBLIC        SPSTAT
-  C:0E23H         PUBLIC        FS_2A_Init
+  C:0E1FH         PUBLIC        FS_2A_Init
   C:0003H         PUBLIC        SPI_Init
   D:004EH         PUBLIC        timeLastSBUSPacket
-  C:1058H         PUBLIC        Delay100ms
+  C:102EH         PUBLIC        Delay100ms
   B:0020H.2       PUBLIC        sbus_busy
   D:0050H         PUBLIC        sbus_cnt
-  C:0D39H         PUBLIC        A7105Config
-  C:1049H         PUBLIC        Delay500ms
-  B:00B0H.3       PUBLIC        KEY
+  C:0D35H         PUBLIC        A7105Config
+  C:1060H         PUBLIC        Delay500ms
+  B:00B0H.1       PUBLIC        KEY
   D:0051H         PUBLIC        timeTxRequest
-  C:0C8DH         PUBLIC        uart_isr
+  C:0C89H         PUBLIC        uart_isr
   B:0020H.3       PUBLIC        sendTelemetry
   D:0053H         PUBLIC        cntLastCal
-  C:0FF5H         PUBLIC        _EEPROM_write_byte
+  C:0FF6H         PUBLIC        _EEPROM_write_byte
   D:00C6H         PUBLIC        IAP_TRIG
-  C:0EECH         PUBLIC        RFconfig_Load
+  C:0EEAH         PUBLIC        RFconfig_Load
   C:09D3H         PUBLIC        _buildAndWriteTelemetry
   D:00D0H         PUBLIC        PSW
   D:0054H         PUBLIC        packet
-  C:1083H         PUBLIC        _stepChannel
+  C:1098H         PUBLIC        _stepChannel
   B:00D8H.0       PUBLIC        CCF0
   D:00CFH         PUBLIC        SPDAT
   -------         PROC          DELAY500MS
@@ -339,66 +341,68 @@ SYMBOL TABLE OF MODULE:  .\Objects\FlySky_2A (FLYSKY2A)
   D:0006H         SYMBOL        j
   D:0005H         SYMBOL        k
   -------         ENDDO         
-  C:1049H         LINE#         338
-  C:1049H         LINE#         339
-  C:1049H         LINE#         342
-  C:104AH         LINE#         343
-  C:104BH         LINE#         344
-  C:104DH         LINE#         345
-  C:104FH         LINE#         346
-  C:1051H         LINE#         348
-  C:1051H         LINE#         350
-  C:1051H         LINE#         351
-  C:1053H         LINE#         353
-  C:1055H         LINE#         354
-  C:1057H         LINE#         355
+  C:1060H         LINE#         338
+  C:1060H         LINE#         339
+  C:1060H         LINE#         342
+  C:1061H         LINE#         343
+  C:1062H         LINE#         344
+  C:1064H         LINE#         345
+  C:1066H         LINE#         346
+  C:1068H         LINE#         348
+  C:1068H         LINE#         350
+  C:1068H         LINE#         351
+  C:106AH         LINE#         353
+  C:106CH         LINE#         354
+  C:106EH         LINE#         355
   -------         ENDPROC       DELAY500MS
+  -------         PROC          L?0312
+  -------         ENDPROC       L?0312
   -------         PROC          DELAY100MS
   -------         DO            
+BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  04/10/2024  18:22:57  PAGE 7
+
+
   D:0007H         SYMBOL        i
   D:0006H         SYMBOL        j
   D:0005H         SYMBOL        k
   -------         ENDDO         
-BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  04/10/2024  18:20:48  PAGE 7
-
-
-  C:1058H         LINE#         357
-  C:1058H         LINE#         358
-  C:1058H         LINE#         361
-  C:1059H         LINE#         362
-  C:105AH         LINE#         363
-  C:105CH         LINE#         364
-  C:105EH         LINE#         365
-  C:1060H         LINE#         367
-  C:1060H         LINE#         369
-  C:1060H         LINE#         370
-  C:1062H         LINE#         372
-  C:1064H         LINE#         373
-  C:1066H         LINE#         374
+  C:102EH         LINE#         357
+  C:102EH         LINE#         358
+  C:102EH         LINE#         361
+  C:102FH         LINE#         362
+  C:1030H         LINE#         363
+  C:1032H         LINE#         364
+  C:1034H         LINE#         365
+  C:1036H         LINE#         367
+  C:1036H         LINE#         369
+  C:1036H         LINE#         370
+  C:1038H         LINE#         372
+  C:103AH         LINE#         373
+  C:103CH         LINE#         374
   -------         ENDPROC       DELAY100MS
   -------         PROC          MICROS
   -------         DO            
   D:0007H         SYMBOL        th
   D:0005H         SYMBOL        tl
   -------         ENDDO         
-  C:1026H         LINE#         376
-  C:1026H         LINE#         377
-  C:1026H         LINE#         381
-  C:1026H         LINE#         382
-  C:1028H         LINE#         383
-  C:102AH         LINE#         384
-  C:102EH         LINE#         385
-  C:1037H         LINE#         386
+  C:103DH         LINE#         376
+  C:103DH         LINE#         377
+  C:103DH         LINE#         381
+  C:103DH         LINE#         382
+  C:103FH         LINE#         383
+  C:1041H         LINE#         384
+  C:1045H         LINE#         385
+  C:104EH         LINE#         386
   -------         ENDPROC       MICROS
   -------         PROC          IAP_IDLE
-  C:1076H         LINE#         433
-  C:1076H         LINE#         434
-  C:1076H         LINE#         435
-  C:1079H         LINE#         436
-  C:107BH         LINE#         437
-  C:107DH         LINE#         438
-  C:1080H         LINE#         439
-  C:1082H         LINE#         440
+  C:107EH         LINE#         433
+  C:107EH         LINE#         434
+  C:107EH         LINE#         435
+  C:1081H         LINE#         436
+  C:1083H         LINE#         437
+  C:1085H         LINE#         438
+  C:1088H         LINE#         439
+  C:108AH         LINE#         440
   -------         ENDPROC       IAP_IDLE
   -------         PROC          _EEPROM_CLEAR
   D:0006H         SYMBOL        address
@@ -415,56 +419,56 @@ SYMBOL TABLE OF MODULE:  .\Objects\FlySky_2A (FLYSKY2A)
   -------         ENDPROC       _EEPROM_CLEAR
   -------         PROC          _EEPROM_WRITE_BYTE
   D:0006H         SYMBOL        address
+BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  04/10/2024  18:22:57  PAGE 8
+
+
   D:0005H         SYMBOL        byte
-  C:0FF5H         LINE#         453
-  C:0FF5H         LINE#         454
-  C:0FF5H         LINE#         455
-BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  04/10/2024  18:20:48  PAGE 8
-
-
-  C:0FF8H         LINE#         456
-  C:0FFBH         LINE#         457
-  C:0FFDH         LINE#         458
-  C:1000H         LINE#         459
-  C:1004H         LINE#         460
-  C:1007H         LINE#         461
-  C:100AH         LINE#         462
-  C:100BH         LINE#         463
+  C:0FF6H         LINE#         453
+  C:0FF6H         LINE#         454
+  C:0FF6H         LINE#         455
+  C:0FF9H         LINE#         456
+  C:0FFCH         LINE#         457
+  C:0FFEH         LINE#         458
+  C:1001H         LINE#         459
+  C:1005H         LINE#         460
+  C:1008H         LINE#         461
+  C:100BH         LINE#         462
+  C:100CH         LINE#         463
   -------         ENDPROC       _EEPROM_WRITE_BYTE
   -------         PROC          _EEPROM_READ_BYTE
   D:0006H         SYMBOL        address
-  C:100EH         LINE#         466
-  C:100EH         LINE#         467
-  C:100EH         LINE#         468
-  C:1011H         LINE#         469
-  C:1014H         LINE#         470
-  C:1016H         LINE#         471
-  C:1019H         LINE#         472
-  C:101CH         LINE#         473
-  C:101FH         LINE#         474
-  C:1020H         LINE#         475
-  C:1023H         LINE#         476
-  C:1025H         LINE#         477
+  C:100FH         LINE#         466
+  C:100FH         LINE#         467
+  C:100FH         LINE#         468
+  C:1012H         LINE#         469
+  C:1015H         LINE#         470
+  C:1017H         LINE#         471
+  C:101AH         LINE#         472
+  C:101DH         LINE#         473
+  C:1020H         LINE#         474
+  C:1021H         LINE#         475
+  C:1024H         LINE#         476
+  C:1026H         LINE#         477
   -------         ENDPROC       _EEPROM_READ_BYTE
   -------         PROC          _EEPROM_WRITE
   X:0038H         SYMBOL        address
   X:003AH         SYMBOL        buffer
   X:003DH         SYMBOL        lengh
-  C:0DD8H         LINE#         479
-  C:0DE8H         LINE#         480
-  C:0DE8H         LINE#         481
-  C:0DFAH         LINE#         482
-  C:0E22H         LINE#         483
+  C:0DD4H         LINE#         479
+  C:0DE4H         LINE#         480
+  C:0DE4H         LINE#         481
+  C:0DF6H         LINE#         482
+  C:0E1EH         LINE#         483
   -------         ENDPROC       _EEPROM_WRITE
   -------         PROC          _EEPROM_READ
   D:0004H         SYMBOL        address
   X:003AH         SYMBOL        buffer
   X:003DH         SYMBOL        lengh
-  C:0E69H         LINE#         485
-  C:0E77H         LINE#         486
-  C:0E77H         LINE#         487
-  C:0E89H         LINE#         488
-  C:0EACH         LINE#         489
+  C:0E67H         LINE#         485
+  C:0E75H         LINE#         486
+  C:0E75H         LINE#         487
+  C:0E87H         LINE#         488
+  C:0EAAH         LINE#         489
   -------         ENDPROC       _EEPROM_READ
   -------         PROC          SPI_INIT
   C:0003H         LINE#         525
@@ -474,202 +478,203 @@ SYMBOL TABLE OF MODULE:  .\Objects\FlySky_2A (FLYSKY2A)
   C:0009H         LINE#         532
   -------         ENDPROC       SPI_INIT
   -------         PROC          UARTINIT_SBUS
-  C:1038H         LINE#         545
-  C:1038H         LINE#         546
-  C:1038H         LINE#         547
-  C:103BH         LINE#         549
-  C:103EH         LINE#         550
-BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  04/10/2024  18:20:48  PAGE 9
+  C:104FH         LINE#         545
+BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  04/10/2024  18:22:57  PAGE 9
 
 
-  C:1041H         LINE#         551
-  C:1044H         LINE#         553
-  C:1046H         LINE#         554
-  C:1048H         LINE#         555
+  C:104FH         LINE#         546
+  C:104FH         LINE#         547
+  C:1052H         LINE#         549
+  C:1055H         LINE#         550
+  C:1058H         LINE#         551
+  C:105BH         LINE#         553
+  C:105DH         LINE#         554
+  C:105FH         LINE#         555
   -------         ENDPROC       UARTINIT_SBUS
   -------         PROC          TIMER0_INIT
-  C:1067H         LINE#         586
-  C:1067H         LINE#         587
-  C:1067H         LINE#         588
-  C:106AH         LINE#         590
-  C:106DH         LINE#         594
-  C:106FH         LINE#         595
-  C:1071H         LINE#         596
-  C:1073H         LINE#         597
-  C:1075H         LINE#         598
+  C:106FH         LINE#         586
+  C:106FH         LINE#         587
+  C:106FH         LINE#         588
+  C:1072H         LINE#         590
+  C:1075H         LINE#         594
+  C:1077H         LINE#         595
+  C:1079H         LINE#         596
+  C:107BH         LINE#         597
+  C:107DH         LINE#         598
   -------         ENDPROC       TIMER0_INIT
   -------         PROC          PCA_INIT
-  C:0FD9H         LINE#         604
-  C:0FD9H         LINE#         605
-  C:0FD9H         LINE#         606
-  C:0FDCH         LINE#         610
-  C:0FDEH         LINE#         611
-  C:0FE0H         LINE#         612
-  C:0FE3H         LINE#         614
-  C:0FE5H         LINE#         616
-  C:0FE8H         LINE#         618
-  C:0FEBH         LINE#         619
-  C:0FEEH         LINE#         620
-  C:0FEEH         LINE#         621
-  C:0FF1H         LINE#         622
-  C:0FF1H         LINE#         623
-  C:0FF4H         LINE#         624
+  C:0FB8H         LINE#         604
+  C:0FB8H         LINE#         605
+  C:0FB8H         LINE#         606
+  C:0FBBH         LINE#         610
+  C:0FBDH         LINE#         611
+  C:0FBFH         LINE#         612
+  C:0FC2H         LINE#         613
+  C:0FC5H         LINE#         615
+  C:0FC7H         LINE#         617
+  C:0FCAH         LINE#         619
+  C:0FCDH         LINE#         620
+  C:0FD0H         LINE#         621
+  C:0FD0H         LINE#         622
+  C:0FD3H         LINE#         623
+  C:0FD3H         LINE#         624
+  C:0FD6H         LINE#         625
   -------         ENDPROC       PCA_INIT
   -------         PROC          ADC_INIT
-  C:1090H         LINE#         637
-  C:1090H         LINE#         638
-  C:1090H         LINE#         639
-  C:1093H         LINE#         640
-  C:1095H         LINE#         641
-  C:1098H         LINE#         642
-  C:109BH         LINE#         643
+  C:108BH         LINE#         638
+  C:108BH         LINE#         639
+  C:108BH         LINE#         640
+  C:108EH         LINE#         641
+  C:1091H         LINE#         642
+  C:1094H         LINE#         643
+  C:1097H         LINE#         644
   -------         ENDPROC       ADC_INIT
   -------         PROC          RFCONFIG_LOAD
-  C:0EECH         LINE#         647
-  C:0EECH         LINE#         648
-  C:0EECH         LINE#         649
-  C:0EFFH         LINE#         650
-  C:0EFFH         LINE#         652
-  C:0F12H         LINE#         654
-  C:0F27H         LINE#         656
-  C:0F27H         LINE#         658
-  C:0F29H         LINE#         659
+  C:0EEAH         LINE#         648
+  C:0EEAH         LINE#         649
+  C:0EEAH         LINE#         650
+  C:0EFDH         LINE#         651
+  C:0EFDH         LINE#         653
+  C:0F10H         LINE#         655
+  C:0F25H         LINE#         657
+  C:0F25H         LINE#         659
+  C:0F27H         LINE#         660
+BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  04/10/2024  18:22:57  PAGE 10
+
+
   -------         ENDPROC       RFCONFIG_LOAD
   -------         PROC          RFCONFIG_SAVE
-  C:0F2AH         LINE#         661
-  C:0F2AH         LINE#         662
-  C:0F2AH         LINE#         664
-BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  04/10/2024  18:20:48  PAGE 10
-
-
-  C:0F30H         LINE#         665
-  C:0F35H         LINE#         666
-  C:0F3CH         LINE#         667
-  C:0F4FH         LINE#         669
+  C:0F28H         LINE#         662
+  C:0F28H         LINE#         663
+  C:0F28H         LINE#         665
+  C:0F2EH         LINE#         666
+  C:0F33H         LINE#         667
+  C:0F3AH         LINE#         668
+  C:0F4DH         LINE#         670
   -------         ENDPROC       RFCONFIG_SAVE
   -------         PROC          _A7105READREG
   D:0007H         SYMBOL        reg
-  C:0FBAH         LINE#         689
-  C:0FBAH         LINE#         690
-  C:0FBAH         LINE#         691
-  C:0FBCH         LINE#         692
-  C:0FC9H         LINE#         693
-  C:0FD4H         LINE#         694
-  C:0FD6H         LINE#         695
-  C:0FD8H         LINE#         696
+  C:0FD7H         LINE#         690
+  C:0FD7H         LINE#         691
+  C:0FD7H         LINE#         692
+  C:0FD9H         LINE#         693
+  C:0FE6H         LINE#         694
+  C:0FF1H         LINE#         695
+  C:0FF3H         LINE#         696
+  C:0FF5H         LINE#         697
   -------         ENDPROC       _A7105READREG
-  -------         PROC          L?0312
-  -------         ENDPROC       L?0312
+  -------         PROC          L?0313
+  -------         ENDPROC       L?0313
   -------         PROC          _A7105WRITEREG
   D:0007H         SYMBOL        reg
   D:0005H         SYMBOL        dat
-  C:0F9FH         LINE#         697
-  C:0F9FH         LINE#         698
-  C:0F9FH         LINE#         699
-  C:0FA1H         LINE#         700
-  C:0FABH         LINE#         701
-  C:0FB7H         LINE#         702
-  C:0FB9H         LINE#         703
+  C:0F9DH         LINE#         698
+  C:0F9DH         LINE#         699
+  C:0F9DH         LINE#         700
+  C:0F9FH         LINE#         701
+  C:0FA9H         LINE#         702
+  C:0FB5H         LINE#         703
+  C:0FB7H         LINE#         704
   -------         ENDPROC       _A7105WRITEREG
   -------         PROC          A7105READID
   -------         DO            
   X:0038H         SYMBOL        id
   -------         ENDDO         
-  C:08EFH         LINE#         719
   C:08EFH         LINE#         720
-  C:08EFH         LINE#         722
-  C:08F1H         LINE#         723
-  C:08FCH         LINE#         724
-  C:0907H         LINE#         725
-  C:0912H         LINE#         726
-  C:091DH         LINE#         727
-  C:0947H         LINE#         728
-  C:0952H         LINE#         729
-  C:097CH         LINE#         730
-  C:0987H         LINE#         731
-  C:09B1H         LINE#         732
-  C:09B3H         LINE#         733
-  C:09D2H         LINE#         734
+  C:08EFH         LINE#         721
+  C:08EFH         LINE#         723
+  C:08F1H         LINE#         724
+  C:08FCH         LINE#         725
+  C:0907H         LINE#         726
+  C:0912H         LINE#         727
+  C:091DH         LINE#         728
+  C:0947H         LINE#         729
+  C:0952H         LINE#         730
+  C:097CH         LINE#         731
+  C:0987H         LINE#         732
+  C:09B1H         LINE#         733
+  C:09B3H         LINE#         734
+  C:09D2H         LINE#         735
   -------         ENDPROC       A7105READID
   -------         PROC          _A7105WRITEFIFO
   X:0040H         SYMBOL        DATA_IN
   D:0005H         SYMBOL        lengh
-  C:0D8AH         LINE#         736
-  C:0D94H         LINE#         737
-  C:0D94H         LINE#         738
-  C:0DA3H         LINE#         739
-  C:0DA5H         LINE#         740
-BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  04/10/2024  18:20:48  PAGE 11
+BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  04/10/2024  18:22:57  PAGE 11
 
 
-  C:0DAFH         LINE#         741
-  C:0DB5H         LINE#         742
-  C:0DD5H         LINE#         743
-  C:0DD7H         LINE#         744
+  C:0D86H         LINE#         737
+  C:0D90H         LINE#         738
+  C:0D90H         LINE#         739
+  C:0D9FH         LINE#         740
+  C:0DA1H         LINE#         741
+  C:0DABH         LINE#         742
+  C:0DB1H         LINE#         743
+  C:0DD1H         LINE#         744
+  C:0DD3H         LINE#         745
   -------         ENDPROC       _A7105WRITEFIFO
   -------         PROC          _A7105READFIFO
   X:0038H         SYMBOL        DATA_OUT
   D:0005H         SYMBOL        lengh
-  C:0CE7H         LINE#         745
-  C:0CF1H         LINE#         746
-  C:0CF1H         LINE#         747
-  C:0D00H         LINE#         748
-  C:0D02H         LINE#         749
-  C:0D0DH         LINE#         750
-  C:0D13H         LINE#         751
-  C:0D13H         LINE#         752
-  C:0D1EH         LINE#         753
-  C:0D34H         LINE#         754
-  C:0D36H         LINE#         755
-  C:0D38H         LINE#         756
+  C:0CE3H         LINE#         746
+  C:0CEDH         LINE#         747
+  C:0CEDH         LINE#         748
+  C:0CFCH         LINE#         749
+  C:0CFEH         LINE#         750
+  C:0D09H         LINE#         751
+  C:0D0FH         LINE#         752
+  C:0D0FH         LINE#         753
+  C:0D1AH         LINE#         754
+  C:0D30H         LINE#         755
+  C:0D32H         LINE#         756
+  C:0D34H         LINE#         757
   -------         ENDPROC       _A7105READFIFO
   -------         PROC          A7105CONFIG
   -------         DO            
   D:0006H         SYMBOL        i
   -------         ENDDO         
-  C:0D39H         LINE#         761
-  C:0D39H         LINE#         762
-  C:0D39H         LINE#         764
-  C:0D3BH         LINE#         765
-  C:0D3BH         LINE#         766
-  C:0D44H         LINE#         767
-  C:0D49H         LINE#         768
-  C:0D4EH         LINE#         769
-  C:0D5DH         LINE#         771
-  C:0D64H         LINE#         772
-  C:0D6CH         LINE#         776
-  C:0D73H         LINE#         777
-  C:0D7AH         LINE#         778
-  C:0D89H         LINE#         779
+  C:0D35H         LINE#         762
+  C:0D35H         LINE#         763
+  C:0D35H         LINE#         765
+  C:0D37H         LINE#         766
+  C:0D37H         LINE#         767
+  C:0D40H         LINE#         768
+  C:0D45H         LINE#         769
+  C:0D4AH         LINE#         770
+  C:0D59H         LINE#         772
+  C:0D60H         LINE#         773
+  C:0D68H         LINE#         777
+  C:0D6FH         LINE#         778
+  C:0D76H         LINE#         779
+  C:0D85H         LINE#         780
   -------         ENDPROC       A7105CONFIG
   -------         PROC          A7105_INIT
-  C:0AB3H         LINE#         781
-  C:0AB3H         LINE#         782
-  C:0AB3H         LINE#         783
-  C:0AB5H         LINE#         784
-  C:0ABBH         LINE#         785
-  C:0AF6H         LINE#         786
-  C:0AF9H         LINE#         787
-  C:0AFFH         LINE#         788
-  C:0AFFH         LINE#         789
-  C:0B16H         LINE#         790
-  C:0B1CH         LINE#         791
-  C:0B57H         LINE#         792
-  C:0B59H         LINE#         793
+  C:0B5DH         LINE#         782
+  C:0B5DH         LINE#         783
+  C:0B5DH         LINE#         784
+  C:0B5FH         LINE#         785
+  C:0B65H         LINE#         786
+  C:0BA0H         LINE#         787
+  C:0BA3H         LINE#         788
+  C:0BA9H         LINE#         789
+  C:0BA9H         LINE#         790
+  C:0BB9H         LINE#         791
+  C:0BBFH         LINE#         792
+BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  04/10/2024  18:22:57  PAGE 12
+
+
+  C:0BFAH         LINE#         793
+  C:0BFCH         LINE#         794
   -------         ENDPROC       A7105_INIT
   -------         PROC          _STEPCHANNEL
   D:0007H         SYMBOL        step
-BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  04/10/2024  18:20:48  PAGE 12
-
-
   -------         DO            
   D:0021H         SYMBOL        channel_CNT
   -------         ENDDO         
-  C:1083H         LINE#         797
-  C:1083H         LINE#         798
-  C:1083H         LINE#         800
-  C:108AH         LINE#         801
-  C:108FH         LINE#         802
+  C:1098H         LINE#         798
+  C:1098H         LINE#         799
+  C:1098H         LINE#         801
+  C:109FH         LINE#         802
+  C:10A4H         LINE#         803
   -------         ENDPROC       _STEPCHANNEL
   -------         PROC          _BUILDANDWRITETELEMETRY
   X:0038H         SYMBOL        packet
@@ -678,89 +683,94 @@ SYMBOL TABLE OF MODULE:  .\Objects\FlySky_2A (FLYSKY2A)
   X:003BH         SYMBOL        telemertyPacket
   X:003EH         SYMBOL        voltage
   -------         ENDDO         
-  C:09D3H         LINE#         828
-  C:09DDH         LINE#         829
+  C:09D3H         LINE#         829
   C:09DDH         LINE#         830
-  C:09EFH         LINE#         831
-  C:09EFH         LINE#         833
-  C:0A01H         LINE#         836
-  C:0A1CH         LINE#         837
-  C:0A2BH         LINE#         838
-  C:0A3CH         LINE#         839
-  C:0A43H         LINE#         840
-  C:0A4CH         LINE#         841
-  C:0A55H         LINE#         844
-  C:0A5DH         LINE#         845
-  C:0A64H         LINE#         846
-  C:0A6BH         LINE#         847
-  C:0A72H         LINE#         849
-  C:0A7AH         LINE#         850
-  C:0A81H         LINE#         851
-  C:0A89H         LINE#         852
-  C:0A90H         LINE#         854
-  C:0AA0H         LINE#         856
-  C:0AAFH         LINE#         858
-  C:0AB2H         LINE#         859
+  C:09DDH         LINE#         831
+  C:09EFH         LINE#         832
+  C:09EFH         LINE#         834
+  C:0A01H         LINE#         837
+  C:0A1CH         LINE#         838
+  C:0A2BH         LINE#         839
+  C:0A3CH         LINE#         840
+  C:0A43H         LINE#         841
+  C:0A4CH         LINE#         842
+  C:0A55H         LINE#         845
+  C:0A5DH         LINE#         846
+  C:0A64H         LINE#         847
+  C:0A6BH         LINE#         848
+  C:0A72H         LINE#         850
+  C:0A7AH         LINE#         851
+  C:0A81H         LINE#         852
+  C:0A89H         LINE#         853
+  C:0A90H         LINE#         855
+  C:0AA0H         LINE#         857
+  C:0AAFH         LINE#         859
   C:0AB2H         LINE#         860
+  C:0AB2H         LINE#         861
   -------         ENDPROC       _BUILDANDWRITETELEMETRY
   -------         PROC          FS_2A_CONNECT
-  C:0B5AH         LINE#         862
-  C:0B5AH         LINE#         863
-  C:0B5AH         LINE#         864
-  C:0B5DH         LINE#         865
-  C:0B67H         LINE#         866
-  C:0B73H         LINE#         867
-  C:0B77H         LINE#         868
-  C:0B77H         LINE#         870
-  C:0B7AH         LINE#         871
-  C:0B7AH         LINE#         872
-  C:0B7CH         LINE#         873
-  C:0B86H         LINE#         874
-  C:0B8FH         LINE#         875
-  C:0B8FH         LINE#         876
-  C:0B8FH         LINE#         877
-BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  04/10/2024  18:20:48  PAGE 13
+  C:0AB3H         LINE#         863
+  C:0AB3H         LINE#         864
+  C:0AB3H         LINE#         865
+  C:0AB6H         LINE#         866
+  C:0AC0H         LINE#         867
+  C:0ACCH         LINE#         868
+  C:0AD0H         LINE#         869
+  C:0AD0H         LINE#         871
+  C:0AD0H         LINE#         872
+  C:0AD0H         LINE#         873
+BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  04/10/2024  18:22:57  PAGE 13
 
 
-  C:0B8FH         LINE#         881
-  C:0BA2H         LINE#         882
-  C:0BAEH         LINE#         883
-  C:0BBAH         LINE#         884
-  C:0BC9H         LINE#         885
-  C:0BD4H         LINE#         886
-  C:0BD6H         LINE#         887
-  C:0BD6H         LINE#         888
-  C:0BE5H         LINE#         889
-  C:0BE7H         LINE#         890
-  C:0BE7H         LINE#         891
-  C:0BE7H         LINE#         892
-  C:0BE7H         LINE#         893
-  C:0BEAH         LINE#         894
-  C:0BF9H         LINE#         895
-  C:0BFEH         LINE#         897
-  C:0C00H         LINE#         900
+  C:0AD0H         LINE#         874
+  C:0AD3H         LINE#         875
+  C:0AD6H         LINE#         876
+  C:0AD6H         LINE#         877
+  C:0AD8H         LINE#         878
+  C:0AE2H         LINE#         879
+  C:0AEBH         LINE#         880
+  C:0AEBH         LINE#         881
+  C:0AEBH         LINE#         882
+  C:0AEBH         LINE#         886
+  C:0AFEH         LINE#         887
+  C:0B0AH         LINE#         888
+  C:0B16H         LINE#         889
+  C:0B25H         LINE#         890
+  C:0B30H         LINE#         891
+  C:0B32H         LINE#         892
+  C:0B32H         LINE#         893
+  C:0B41H         LINE#         894
+  C:0B43H         LINE#         895
+  C:0B43H         LINE#         896
+  C:0B43H         LINE#         897
+  C:0B43H         LINE#         898
+  C:0B46H         LINE#         899
+  C:0B55H         LINE#         900
+  C:0B5AH         LINE#         902
+  C:0B5CH         LINE#         905
   -------         ENDPROC       FS_2A_CONNECT
   -------         PROC          FS_2A_INIT
-  C:0E23H         LINE#         902
-  C:0E23H         LINE#         903
-  C:0E23H         LINE#         904
-  C:0E25H         LINE#         905
-  C:0E32H         LINE#         906
-  C:0E35H         LINE#         907
-  C:0E3BH         LINE#         908
-  C:0E3EH         LINE#         909
-  C:0E4AH         LINE#         910
-  C:0E59H         LINE#         912
-  C:0E68H         LINE#         913
+  C:0E1FH         LINE#         907
+  C:0E1FH         LINE#         908
+  C:0E1FH         LINE#         909
+  C:0E21H         LINE#         910
+  C:0E23H         LINE#         911
+  C:0E30H         LINE#         912
+  C:0E33H         LINE#         913
+  C:0E39H         LINE#         914
+  C:0E3CH         LINE#         915
+  C:0E48H         LINE#         916
+  C:0E57H         LINE#         918
+  C:0E66H         LINE#         919
   -------         ENDPROC       FS_2A_INIT
   -------         PROC          PIN_INIT
-  C:0026H         LINE#         916
-  C:0026H         LINE#         917
-  C:0026H         LINE#         918
-  C:002CH         LINE#         919
-  C:0032H         LINE#         920
-  C:0035H         LINE#         921
-  C:0038H         LINE#         922
+  C:0026H         LINE#         922
+  C:0026H         LINE#         923
+  C:0026H         LINE#         924
+  C:002CH         LINE#         925
+  C:0032H         LINE#         926
+  C:0035H         LINE#         927
+  C:0038H         LINE#         928
   -------         ENDPROC       PIN_INIT
   -------         PROC          MAIN
   -------         DO            
@@ -769,289 +779,289 @@ SYMBOL TABLE OF MODULE:  .\Objects\FlySky_2A (FLYSKY2A)
   -------         DO            
   X:0036H         SYMBOL        stepOver
   -------         ENDDO         
+BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  04/10/2024  18:22:57  PAGE 14
+
+
   -------         ENDDO         
-  C:003EH         LINE#         936
-  C:003EH         LINE#         937
-  C:003EH         LINE#         938
-  C:0041H         LINE#         939
-  C:0059H         LINE#         941
-  C:0060H         LINE#         943
-  C:0060H         LINE#         944
-  C:0060H         LINE#         946
-  C:0062H         LINE#         949
-BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  04/10/2024  18:20:48  PAGE 14
-
-
-  C:0068H         LINE#         950
-  C:0068H         LINE#         951
-  C:006AH         LINE#         952
-  C:007AH         LINE#         954
-  C:0097H         LINE#         955
-  C:00A4H         LINE#         956
-  C:00A4H         LINE#         957
-  C:00A4H         LINE#         958
-  C:00BDH         LINE#         959
-  C:00C0H         LINE#         960
-  C:00C0H         LINE#         961
-  C:00CBH         LINE#         962
-  C:00D4H         LINE#         963
-  C:00D4H         LINE#         964
-  C:00D4H         LINE#         966
-  C:00D4H         LINE#         967
-  C:00E5H         LINE#         968
-  C:00EEH         LINE#         969
-  C:00F6H         LINE#         970
-  C:00FEH         LINE#         971
-  C:0106H         LINE#         972
-  C:010EH         LINE#         973
-  C:0116H         LINE#         974
-  C:011EH         LINE#         975
-  C:0126H         LINE#         977
-  C:0129H         LINE#         978
-  C:0129H         LINE#         979
-  C:0132H         LINE#         980
-  C:0138H         LINE#         981
-  C:013AH         LINE#         982
-  C:013CH         LINE#         983
-  C:013CH         LINE#         984
-  C:013EH         LINE#         986
-  C:0141H         LINE#         987
-  C:0141H         LINE#         988
-  C:015FH         LINE#         989
-  C:015FH         LINE#         990
-  C:015FH         LINE#         991
-  C:015FH         LINE#         992
-  C:015FH         LINE#         993
-  C:015FH         LINE#         994
+  C:003EH         LINE#         942
+  C:003EH         LINE#         943
+  C:003EH         LINE#         944
+  C:0041H         LINE#         945
+  C:0059H         LINE#         947
+  C:0060H         LINE#         949
+  C:0060H         LINE#         950
+  C:0060H         LINE#         952
+  C:0062H         LINE#         955
+  C:0068H         LINE#         956
+  C:0068H         LINE#         957
+  C:006AH         LINE#         958
+  C:007AH         LINE#         960
+  C:0097H         LINE#         961
+  C:00A4H         LINE#         962
+  C:00A4H         LINE#         963
+  C:00A4H         LINE#         964
+  C:00BDH         LINE#         965
+  C:00C0H         LINE#         966
+  C:00C0H         LINE#         967
+  C:00CBH         LINE#         968
+  C:00D4H         LINE#         969
+  C:00D4H         LINE#         970
+  C:00D4H         LINE#         972
+  C:00D4H         LINE#         973
+  C:00E5H         LINE#         974
+  C:00EEH         LINE#         975
+  C:00F6H         LINE#         976
+  C:00FEH         LINE#         977
+  C:0106H         LINE#         978
+  C:010EH         LINE#         979
+  C:0116H         LINE#         980
+  C:011EH         LINE#         981
+  C:0126H         LINE#         983
+  C:0129H         LINE#         984
+  C:0129H         LINE#         985
+  C:0132H         LINE#         986
+  C:0138H         LINE#         987
+  C:013AH         LINE#         988
+  C:013CH         LINE#         989
+  C:013CH         LINE#         990
+  C:013EH         LINE#         992
+  C:0141H         LINE#         993
+  C:0141H         LINE#         994
   C:015FH         LINE#         995
   C:015FH         LINE#         996
   C:015FH         LINE#         997
   C:015FH         LINE#         998
   C:015FH         LINE#         999
   C:015FH         LINE#         1000
+  C:015FH         LINE#         1001
   C:015FH         LINE#         1002
-  C:0162H         LINE#         1003
-  C:0162H         LINE#         1004
-  C:0171H         LINE#         1005
-  C:0171H         LINE#         1006
-  C:0171H         LINE#         1008
-  C:0189H         LINE#         1009
-  C:0189H         LINE#         1010
-  C:0198H         LINE#         1011
-  C:019AH         LINE#         1012
-BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  04/10/2024  18:20:48  PAGE 15
+  C:015FH         LINE#         1003
+  C:015FH         LINE#         1004
+  C:015FH         LINE#         1005
+  C:015FH         LINE#         1006
+BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  04/10/2024  18:22:57  PAGE 15
 
 
-  C:019AH         LINE#         1014
-  C:01A1H         LINE#         1017
-  C:01B5H         LINE#         1018
-  C:01B5H         LINE#         1019
-  C:01C3H         LINE#         1020
-  C:01DFH         LINE#         1022
-  C:01EEH         LINE#         1023
-  C:01F7H         LINE#         1024
-  C:0206H         LINE#         1026
-  C:020DH         LINE#         1027
-  C:020DH         LINE#         1028
-  C:0213H         LINE#         1029
-  C:0215H         LINE#         1031
-  C:0215H         LINE#         1032
-  C:021BH         LINE#         1033
-  C:021DH         LINE#         1034
-  C:021DH         LINE#         1035
-  C:021DH         LINE#         1038
-  C:0227H         LINE#         1039
-  C:0227H         LINE#         1040
-  C:022AH         LINE#         1043
-  C:023CH         LINE#         1044
-  C:023FH         LINE#         1047
-  C:0242H         LINE#         1048
-  C:0245H         LINE#         1050
-  C:0247H         LINE#         1051
-  C:0247H         LINE#         1054
-  C:024EH         LINE#         1055
-  C:024EH         LINE#         1056
-  C:0254H         LINE#         1057
-  C:0254H         LINE#         1058
-  C:0257H         LINE#         1059
-  C:0259H         LINE#         1060
-  C:0259H         LINE#         1061
-  C:025BH         LINE#         1063
-  C:025BH         LINE#         1064
-  C:025DH         LINE#         1065
-  C:025DH         LINE#         1068
-  C:0274H         LINE#         1069
-  C:0274H         LINE#         1070
-  C:027AH         LINE#         1072
-  C:0280H         LINE#         1073
-  C:0280H         LINE#         1074
-  C:02A3H         LINE#         1075
-  C:02C6H         LINE#         1076
-  C:02E9H         LINE#         1077
-  C:030CH         LINE#         1078
-  C:032FH         LINE#         1079
-  C:0352H         LINE#         1080
-  C:0375H         LINE#         1081
-  C:0398H         LINE#         1083
-  C:039EH         LINE#         1084
-  C:03AEH         LINE#         1085
-  C:03CAH         LINE#         1086
-  C:03DFH         LINE#         1087
-  C:03EEH         LINE#         1088
-  C:0408H         LINE#         1089
-BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  04/10/2024  18:20:48  PAGE 16
+  C:015FH         LINE#         1008
+  C:0162H         LINE#         1009
+  C:0162H         LINE#         1010
+  C:0171H         LINE#         1011
+  C:0171H         LINE#         1012
+  C:0171H         LINE#         1014
+  C:0189H         LINE#         1015
+  C:0189H         LINE#         1016
+  C:0198H         LINE#         1017
+  C:019AH         LINE#         1018
+  C:019AH         LINE#         1020
+  C:01A1H         LINE#         1023
+  C:01B5H         LINE#         1024
+  C:01B5H         LINE#         1025
+  C:01C3H         LINE#         1026
+  C:01DFH         LINE#         1028
+  C:01EEH         LINE#         1029
+  C:01F7H         LINE#         1030
+  C:0206H         LINE#         1032
+  C:020DH         LINE#         1033
+  C:020DH         LINE#         1034
+  C:0213H         LINE#         1035
+  C:0215H         LINE#         1037
+  C:0215H         LINE#         1038
+  C:021BH         LINE#         1039
+  C:021DH         LINE#         1040
+  C:021DH         LINE#         1041
+  C:021DH         LINE#         1044
+  C:0227H         LINE#         1045
+  C:0227H         LINE#         1046
+  C:022AH         LINE#         1049
+  C:023CH         LINE#         1050
+  C:023FH         LINE#         1053
+  C:0242H         LINE#         1054
+  C:0245H         LINE#         1056
+  C:0247H         LINE#         1057
+  C:0247H         LINE#         1060
+  C:024EH         LINE#         1061
+  C:024EH         LINE#         1062
+  C:0254H         LINE#         1063
+  C:0254H         LINE#         1064
+  C:0257H         LINE#         1065
+  C:0259H         LINE#         1066
+  C:0259H         LINE#         1067
+  C:025BH         LINE#         1069
+  C:025BH         LINE#         1070
+  C:025DH         LINE#         1071
+  C:025DH         LINE#         1074
+  C:0274H         LINE#         1075
+  C:0274H         LINE#         1076
+  C:027AH         LINE#         1078
+  C:0280H         LINE#         1079
+  C:0280H         LINE#         1080
+  C:02A3H         LINE#         1081
+  C:02C6H         LINE#         1082
+  C:02E9H         LINE#         1083
+  C:030CH         LINE#         1084
+BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  04/10/2024  18:22:57  PAGE 16
 
 
-  C:0424H         LINE#         1090
-  C:0433H         LINE#         1091
-  C:0442H         LINE#         1092
-  C:045DH         LINE#         1093
-  C:046FH         LINE#         1094
-  C:046FH         LINE#         1097
-  C:047CH         LINE#         1098
-  C:047FH         LINE#         1099
-  C:0481H         LINE#         1100
-  C:0481H         LINE#         1101
+  C:032FH         LINE#         1085
+  C:0352H         LINE#         1086
+  C:0375H         LINE#         1087
+  C:0398H         LINE#         1089
+  C:039EH         LINE#         1090
+  C:03AEH         LINE#         1091
+  C:03CAH         LINE#         1092
+  C:03DFH         LINE#         1093
+  C:03EEH         LINE#         1094
+  C:0408H         LINE#         1095
+  C:0424H         LINE#         1096
+  C:0433H         LINE#         1097
+  C:0442H         LINE#         1098
+  C:045DH         LINE#         1099
+  C:046FH         LINE#         1100
+  C:046FH         LINE#         1103
+  C:047CH         LINE#         1104
+  C:047FH         LINE#         1105
+  C:0481H         LINE#         1106
+  C:0481H         LINE#         1107
   -------         ENDPROC       MAIN
   -------         PROC          UART_ISR
-  C:0C8DH         LINE#         1106
-  C:0C96H         LINE#         1108
-  C:0C99H         LINE#         1109
-  C:0C99H         LINE#         1110
-  C:0C9BH         LINE#         1111
-  C:0CA2H         LINE#         1112
-  C:0CA2H         LINE#         1113
-  C:0CB1H         LINE#         1114
-  C:0CB1H         LINE#         1115
-  C:0CB3H         LINE#         1116
-  C:0CB8H         LINE#         1117
-  C:0CB8H         LINE#         1118
-  C:0CC2H         LINE#         1119
-  C:0CC2H         LINE#         1120
-  C:0CC4H         LINE#         1121
-  C:0CC9H         LINE#         1122
-  C:0CC9H         LINE#         1123
-  C:0CD5H         LINE#         1124
-  C:0CD7H         LINE#         1125
-  C:0CD9H         LINE#         1127
-  C:0CD9H         LINE#         1128
-  C:0CDBH         LINE#         1129
-  C:0CDBH         LINE#         1130
-  C:0CDBH         LINE#         1132
-  C:0CDEH         LINE#         1133
-  C:0CDEH         LINE#         1134
-  C:0CE0H         LINE#         1135
-  C:0CE0H         LINE#         1136
+  C:0C89H         LINE#         1112
+  C:0C92H         LINE#         1114
+  C:0C95H         LINE#         1115
+  C:0C95H         LINE#         1116
+  C:0C97H         LINE#         1117
+  C:0C9EH         LINE#         1118
+  C:0C9EH         LINE#         1119
+  C:0CADH         LINE#         1120
+  C:0CADH         LINE#         1121
+  C:0CAFH         LINE#         1122
+  C:0CB4H         LINE#         1123
+  C:0CB4H         LINE#         1124
+  C:0CBEH         LINE#         1125
+  C:0CBEH         LINE#         1126
+  C:0CC0H         LINE#         1127
+  C:0CC5H         LINE#         1128
+  C:0CC5H         LINE#         1129
+  C:0CD1H         LINE#         1130
+  C:0CD3H         LINE#         1131
+  C:0CD5H         LINE#         1133
+  C:0CD5H         LINE#         1134
+  C:0CD7H         LINE#         1135
+  C:0CD7H         LINE#         1136
+  C:0CD7H         LINE#         1138
+  C:0CDAH         LINE#         1139
+  C:0CDAH         LINE#         1140
+  C:0CDCH         LINE#         1141
+  C:0CDCH         LINE#         1142
   -------         ENDPROC       UART_ISR
   -------         PROC          ET0_ISR
-  C:077FH         LINE#         1172
-  C:0796H         LINE#         1174
-  C:0798H         LINE#         1175
-  C:07D5H         LINE#         1176
-  C:07D5H         LINE#         1177
-  C:07D5H         LINE#         1178
-  C:07D5H         LINE#         1179
-  C:07D5H         LINE#         1180
-  C:07ECH         LINE#         1181
-  C:081BH         LINE#         1182
-  C:081BH         LINE#         1183
-  C:081BH         LINE#         1184
-  C:081BH         LINE#         1186
+  C:077FH         LINE#         1178
+  C:0796H         LINE#         1180
+  C:0798H         LINE#         1181
+  C:07D5H         LINE#         1182
+  C:07D5H         LINE#         1183
+BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  04/10/2024  18:22:57  PAGE 17
+
+
+  C:07D5H         LINE#         1184
+  C:07D5H         LINE#         1185
+  C:07D5H         LINE#         1186
+  C:07ECH         LINE#         1187
   C:081BH         LINE#         1188
   C:081BH         LINE#         1189
-BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  04/10/2024  18:20:48  PAGE 17
-
-
   C:081BH         LINE#         1190
-  C:081DH         LINE#         1192
-  C:081DH         LINE#         1193
-  C:081DH         LINE#         1194
-  C:081DH         LINE#         1196
-  C:081FH         LINE#         1197
-  C:081FH         LINE#         1198
-  C:0821H         LINE#         1200
-  C:0821H         LINE#         1201
-  C:0821H         LINE#         1202
-  C:0821H         LINE#         1203
-  C:0838H         LINE#         1204
-  C:0867H         LINE#         1205
-  C:0867H         LINE#         1206
-  C:0867H         LINE#         1207
-  C:0867H         LINE#         1209
+  C:081BH         LINE#         1192
+  C:081BH         LINE#         1194
+  C:081BH         LINE#         1195
+  C:081BH         LINE#         1196
+  C:081DH         LINE#         1198
+  C:081DH         LINE#         1199
+  C:081DH         LINE#         1200
+  C:081DH         LINE#         1202
+  C:081FH         LINE#         1203
+  C:081FH         LINE#         1204
+  C:0821H         LINE#         1206
+  C:0821H         LINE#         1207
+  C:0821H         LINE#         1208
+  C:0821H         LINE#         1209
+  C:0838H         LINE#         1210
   C:0867H         LINE#         1211
   C:0867H         LINE#         1212
   C:0867H         LINE#         1213
-  C:0869H         LINE#         1215
-  C:0869H         LINE#         1216
-  C:0869H         LINE#         1217
-  C:0869H         LINE#         1219
-  C:086BH         LINE#         1220
-  C:086BH         LINE#         1221
-  C:086DH         LINE#         1223
-  C:086DH         LINE#         1224
-  C:086DH         LINE#         1225
-  C:086DH         LINE#         1227
-  C:086FH         LINE#         1229
-  C:086FH         LINE#         1230
-  C:086FH         LINE#         1231
-  C:0871H         LINE#         1233
-  C:0871H         LINE#         1234
-  C:0871H         LINE#         1235
-  C:0873H         LINE#         1237
-  C:0875H         LINE#         1238
-  C:0875H         LINE#         1239
-  C:0877H         LINE#         1241
-  C:0877H         LINE#         1242
-  C:0877H         LINE#         1243
-  C:0877H         LINE#         1245
-  C:0879H         LINE#         1247
-  C:0879H         LINE#         1248
-  C:0879H         LINE#         1249
-  C:087BH         LINE#         1251
-  C:087BH         LINE#         1252
-  C:087BH         LINE#         1253
-  C:087DH         LINE#         1255
-  C:087FH         LINE#         1256
-  C:087FH         LINE#         1257
-  C:0881H         LINE#         1259
-  C:0881H         LINE#         1260
-  C:0881H         LINE#         1261
-  C:0881H         LINE#         1263
-  C:0883H         LINE#         1265
-  C:088CH         LINE#         1266
-BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  04/10/2024  18:20:48  PAGE 18
+  C:0867H         LINE#         1215
+  C:0867H         LINE#         1217
+  C:0867H         LINE#         1218
+  C:0867H         LINE#         1219
+  C:0869H         LINE#         1221
+  C:0869H         LINE#         1222
+  C:0869H         LINE#         1223
+  C:0869H         LINE#         1225
+  C:086BH         LINE#         1226
+  C:086BH         LINE#         1227
+  C:086DH         LINE#         1229
+  C:086DH         LINE#         1230
+  C:086DH         LINE#         1231
+  C:086DH         LINE#         1233
+  C:086FH         LINE#         1235
+  C:086FH         LINE#         1236
+  C:086FH         LINE#         1237
+  C:0871H         LINE#         1239
+  C:0871H         LINE#         1240
+  C:0871H         LINE#         1241
+  C:0873H         LINE#         1243
+  C:0875H         LINE#         1244
+  C:0875H         LINE#         1245
+  C:0877H         LINE#         1247
+  C:0877H         LINE#         1248
+  C:0877H         LINE#         1249
+  C:0877H         LINE#         1251
+  C:0879H         LINE#         1253
+  C:0879H         LINE#         1254
+  C:0879H         LINE#         1255
+  C:087BH         LINE#         1257
+  C:087BH         LINE#         1258
+BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  04/10/2024  18:22:57  PAGE 18
 
 
-  C:088CH         LINE#         1267
-  C:088EH         LINE#         1269
-  C:088EH         LINE#         1270
-  C:088EH         LINE#         1271
-  C:0890H         LINE#         1273
-  C:08A1H         LINE#         1274
-  C:08A1H         LINE#         1275
-  C:08A3H         LINE#         1277
-  C:08A3H         LINE#         1278
-  C:08A3H         LINE#         1279
-  C:08A3H         LINE#         1281
-  C:08A5H         LINE#         1283
-  C:08B2H         LINE#         1284
-  C:08B9H         LINE#         1285
-  C:08BBH         LINE#         1287
-  C:08BBH         LINE#         1288
-  C:08BBH         LINE#         1289
-  C:08BDH         LINE#         1291
-  C:08D0H         LINE#         1292
-  C:08D7H         LINE#         1293
-  C:08DAH         LINE#         1294
-  C:08DAH         LINE#         1332
-  C:08DAH         LINE#         1333
+  C:087BH         LINE#         1259
+  C:087DH         LINE#         1261
+  C:087FH         LINE#         1262
+  C:087FH         LINE#         1263
+  C:0881H         LINE#         1265
+  C:0881H         LINE#         1266
+  C:0881H         LINE#         1267
+  C:0881H         LINE#         1269
+  C:0883H         LINE#         1271
+  C:088CH         LINE#         1272
+  C:088CH         LINE#         1273
+  C:088EH         LINE#         1275
+  C:088EH         LINE#         1276
+  C:088EH         LINE#         1277
+  C:0890H         LINE#         1279
+  C:08A1H         LINE#         1280
+  C:08A1H         LINE#         1281
+  C:08A3H         LINE#         1283
+  C:08A3H         LINE#         1284
+  C:08A3H         LINE#         1285
+  C:08A3H         LINE#         1287
+  C:08A5H         LINE#         1289
+  C:08B2H         LINE#         1290
+  C:08B9H         LINE#         1291
+  C:08BBH         LINE#         1293
+  C:08BBH         LINE#         1294
+  C:08BBH         LINE#         1295
+  C:08BDH         LINE#         1297
+  C:08D0H         LINE#         1298
+  C:08D7H         LINE#         1299
+  C:08DAH         LINE#         1300
+  C:08DAH         LINE#         1338
+  C:08DAH         LINE#         1339
   -------         ENDPROC       ET0_ISR
   -------         PROC          PCA_ISR
-  C:109CH         LINE#         1335
-  C:109CH         LINE#         1337
-  C:109EH         LINE#         1338
-  C:10A0H         LINE#         1339
-  C:10A2H         LINE#         1340
+  C:10A5H         LINE#         1341
+  C:10A5H         LINE#         1343
+  C:10A7H         LINE#         1344
+  C:10A9H         LINE#         1345
+  C:10ABH         LINE#         1346
   -------         ENDPROC       PCA_ISR
   -------         ENDMOD        FLYSKY2A
 
@@ -1069,6 +1079,9 @@ SYMBOL TABLE OF MODULE:  .\Objects\FlySky_2A (FLYSKY2A)
 
   -------         MODULE        ?C?CSTOPTR
   C:05A5H         PUBLIC        ?C?CSTOPTR
+BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  04/10/2024  18:22:57  PAGE 19
+
+
   -------         ENDMOD        ?C?CSTOPTR
 
   -------         MODULE        ?C?UIDIV
@@ -1078,9 +1091,6 @@ SYMBOL TABLE OF MODULE:  .\Objects\FlySky_2A (FLYSKY2A)
   -------         MODULE        ?C?ULDIV
   C:0658H         PUBLIC        ?C?ULDIV
   -------         ENDMOD        ?C?ULDIV
-
-BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  04/10/2024  18:20:48  PAGE 19
-
 
   -------         MODULE        ?C?ULCMP
   C:06EAH         PUBLIC        ?C?ULCMP
@@ -1106,5 +1116,5 @@ SYMBOL TABLE OF MODULE:  .\Objects\FlySky_2A (FLYSKY2A)
   C:0753H         PUBLIC        ?C?MEMSET
   -------         ENDMOD        ?C?MEMSET
 
-Program Size: data=97.5 xdata=67 code=4256
+Program Size: data=97.5 xdata=67 code=4265
 LINK/LOCATE RUN COMPLETE.  0 WARNING(S),  0 ERROR(S)
