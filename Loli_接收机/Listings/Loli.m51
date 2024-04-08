@@ -1,4 +1,4 @@
-BL51 BANKED LINKER/LOCATER V6.22.4.0                                                    04/15/2024  19:50:03  PAGE 1
+BL51 BANKED LINKER/LOCATER V6.22.4.0                                                    04/15/2024  19:50:44  PAGE 1
 
 
 BL51 BANKED LINKER/LOCATER V6.22.4.0, INVOKED BY:
@@ -59,7 +59,7 @@ LINK MAP OF MODULE:  .\Objects\Loli (________6________A10_5____)
             CODE    08CDH     023AH     UNIT         ?PR?DATA_READ?________6________A10_5____
             CODE    0B07H     021EH     UNIT         ?PR?GET_SBUS_DATA?________6________A10_5____
             CODE    0D25H     0205H     UNIT         ?C?LIB_CODE
-BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  04/15/2024  19:50:03  PAGE 2
+BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  04/15/2024  19:50:44  PAGE 2
 
 
             CODE    0F2AH     01FEH     UNIT         ?PR?CYCLE?________6________A10_5____
@@ -119,7 +119,7 @@ SEGMENT                                            DATA_GROUP
   +--> ?PR?_EEPROM_WRITE?________6________A1...
 
 ?PR?_EEPROM_WRITE?________6________A1...         -----    -----
-BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  04/15/2024  19:50:03  PAGE 3
+BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  04/15/2024  19:50:44  PAGE 3
 
 
   +--> ?PR?_IAP_ADDRESS?________6________A10...
@@ -181,7 +181,7 @@ SEGMENT                                            DATA_GROUP
   +--> ?PR?_SPI?________6________A10_5____
   +--> ?PR?_REG_WRITE?________6________A10_5...
   +--> ?PR?_FIFO_WRITE?________6________A10_...
-BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  04/15/2024  19:50:03  PAGE 4
+BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  04/15/2024  19:50:44  PAGE 4
 
 
   +--> ?PR?_DELAY_MS?________6________A10_5____
@@ -244,7 +244,7 @@ SEGMENT                                            DATA_GROUP
 ?PR?RX_DR_CLEAR?________6________A10_...         -----    -----
   +--> ?PR?_REG_WRITE?________6________A10_5...
 
-BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  04/15/2024  19:50:03  PAGE 5
+BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  04/15/2024  19:50:44  PAGE 5
 
 
 ?PR?TX_MODE?________6________A10_5____           -----    -----
@@ -307,7 +307,7 @@ SYMBOL TABLE OF MODULE:  .\Objects\Loli (________6________A10_5____)
   X:0010H         PUBLIC        rx_num
   B:0098H.1       PUBLIC        TI
   C:0B07H         PUBLIC        Get_Sbus_data
-BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  04/15/2024  19:50:03  PAGE 6
+BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  04/15/2024  19:50:44  PAGE 6
 
 
   D:003CH         PUBLIC        T_l
@@ -344,13 +344,13 @@ SYMBOL TABLE OF MODULE:  .\Objects\Loli (________6________A10_5____)
   B:00B0H.6       PUBLIC        CH2
   B:0020H.5       PUBLIC        SBUS
   B:00B0H.5       PUBLIC        CH3
-  B:00B0H.4       PUBLIC        CH4
-  B:00B0H.3       PUBLIC        CH5
+  B:00B0H.2       PUBLIC        CH4
+  B:00B0H.1       PUBLIC        CH5
   D:00AFH         PUBLIC        IE2
-  B:00B0H.2       PUBLIC        CH6
+  B:00B0H.0       PUBLIC        CH6
   D:008EH         PUBLIC        AUXR
-  B:00B0H.1       PUBLIC        CH7
-  B:00B0H.0       PUBLIC        CH8
+  B:00B0H.4       PUBLIC        CH7
+  B:00B0H.3       PUBLIC        CH8
   D:00C7H         PUBLIC        IAP_CONTR
   B:0020H.6       PUBLIC        jump_mode
   B:0020H.7       PUBLIC        Data_change
@@ -370,14 +370,14 @@ SYMBOL TABLE OF MODULE:  .\Objects\Loli (________6________A10_5____)
   D:00D6H         PUBLIC        T2H
   B:0098H.3       PUBLIC        TB8
   B:00D0H.0       PUBLIC        P
-BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  04/15/2024  19:50:03  PAGE 7
+BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  04/15/2024  19:50:44  PAGE 7
 
 
   D:008AH         PUBLIC        TL0
   D:00D7H         PUBLIC        T2L
   C:17E9H         PUBLIC        _delay_ms
   X:006DH         PUBLIC        timer1
-  B:0090H.0       PUBLIC        LED
+  B:0090H.7       PUBLIC        LED
   X:006FH         PUBLIC        timer2
 BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  04/05/2024  17:05:41  PAGE 7
 
@@ -394,9 +394,9 @@ SYMBOL TABLE OF MODULE:  .\Objects\Loli (________6________A10_5____)
   D:00F3H         PUBLIC        PCA_PWM1
   D:00F4H         PUBLIC        PCA_PWM2
   D:009DH         PUBLIC        P1ASF
-  B:0090H.5       PUBLIC        MDO
+  B:0090H.4       PUBLIC        MDO
   D:00BEH         PUBLIC        ADC_RESL
-  B:00C8H.4       PUBLIC        SCK
+  B:0090H.5       PUBLIC        SCK
   B:0090H.2       PUBLIC        CSN
   X:0077H         PUBLIC        receive
   D:0053H         PUBLIC        temp1
@@ -407,7 +407,7 @@ SYMBOL TABLE OF MODULE:  .\Objects\Loli (________6________A10_5____)
   X:007DH         PUBLIC        Sbus_tx
   D:0062H         PUBLIC        m
   D:0063H         PUBLIC        tx
-  B:0090H.4       PUBLIC        IRQ
+  B:00C8H.4       PUBLIC        IRQ
   C:1821H         PUBLIC        _REG_write
   C:000EH         PUBLIC        _EEPROM_test
   C:127FH         PUBLIC        initial
@@ -433,7 +433,7 @@ SYMBOL TABLE OF MODULE:  .\Objects\Loli (________6________A10_5____)
   C:18A0H         LINE#         129
   C:18A0H         LINE#         130
   C:18A0H         LINE#         132
-BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  04/15/2024  19:50:03  PAGE 8
+BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  04/15/2024  19:50:44  PAGE 8
 
 
   C:18A2H         LINE#         133
@@ -496,7 +496,7 @@ SYMBOL TABLE OF MODULE:  .\Objects\Loli (________6________A10_5____)
   D:0004H         SYMBOL        address_L
   D:0003H         SYMBOL        byte
   C:1832H         LINE#         180
-BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  04/15/2024  19:50:03  PAGE 9
+BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  04/15/2024  19:50:44  PAGE 9
 
 
   C:1832H         LINE#         181
@@ -556,7 +556,7 @@ SYMBOL TABLE OF MODULE:  .\Objects\Loli (________6________A10_5____)
   C:0912H         LINE#         230
   C:091EH         LINE#         232
   C:0921H         LINE#         234
-BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  04/15/2024  19:50:03  PAGE 10
+BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  04/15/2024  19:50:44  PAGE 10
 
 
   C:0939H         LINE#         235
@@ -616,7 +616,7 @@ SYMBOL TABLE OF MODULE:  .\Objects\Loli (________6________A10_5____)
   D:0003H         SYMBOL        i
   D:0004H         SYMBOL        sum
   -------         ENDDO         
-BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  04/15/2024  19:50:03  PAGE 11
+BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  04/15/2024  19:50:44  PAGE 11
 
 
   C:1128H         LINE#         289
@@ -676,7 +676,7 @@ SYMBOL TABLE OF MODULE:  .\Objects\Loli (________6________A10_5____)
   C:1625H         SYMBOL        L?0329
   -------         PROC          L?0328
   -------         ENDPROC       L?0328
-BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  04/15/2024  19:50:03  PAGE 12
+BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  04/15/2024  19:50:44  PAGE 12
 
 
   C:1625H         SYMBOL        L?0329
@@ -736,7 +736,7 @@ SYMBOL TABLE OF MODULE:  .\Objects\Loli (________6________A10_5____)
   C:17C7H         LINE#         393
   C:17C9H         LINE#         394
   C:17C9H         LINE#         395
-BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  04/15/2024  19:50:03  PAGE 13
+BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  04/15/2024  19:50:44  PAGE 13
 
 
   C:17C9H         LINE#         396
@@ -796,7 +796,7 @@ SYMBOL TABLE OF MODULE:  .\Objects\Loli (________6________A10_5____)
   C:1888H         LINE#         432
   C:188AH         LINE#         433
   C:1891H         LINE#         434
-BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  04/15/2024  19:50:03  PAGE 14
+BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  04/15/2024  19:50:44  PAGE 14
 
 
   C:1893H         LINE#         435
@@ -856,7 +856,7 @@ SYMBOL TABLE OF MODULE:  .\Objects\Loli (________6________A10_5____)
   C:1452H         LINE#         500
   C:1457H         LINE#         501
   C:1459H         LINE#         502
-BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  04/15/2024  19:50:03  PAGE 15
+BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  04/15/2024  19:50:44  PAGE 15
 
 
   C:1460H         LINE#         504
@@ -916,7 +916,7 @@ SYMBOL TABLE OF MODULE:  .\Objects\Loli (________6________A10_5____)
   C:137DH         LINE#         566
   C:1380H         LINE#         567
   C:1383H         LINE#         568
-BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  04/15/2024  19:50:03  PAGE 16
+BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  04/15/2024  19:50:44  PAGE 16
 
 
   C:1386H         LINE#         569
@@ -976,7 +976,7 @@ SYMBOL TABLE OF MODULE:  .\Objects\Loli (________6________A10_5____)
   C:17B1H         LINE#         630
   C:17B4H         LINE#         631
   C:17B4H         LINE#         632
-BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  04/15/2024  19:50:03  PAGE 17
+BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  04/15/2024  19:50:44  PAGE 17
 
 
   -------         ENDPROC       SBUS_SWITCH
@@ -1036,7 +1036,7 @@ SYMBOL TABLE OF MODULE:  .\Objects\Loli (________6________A10_5____)
   C:0D22H         LINE#         697
   C:0D24H         LINE#         698
   -------         ENDPROC       GET_SBUS_DATA
-BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  04/15/2024  19:50:03  PAGE 18
+BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  04/15/2024  19:50:44  PAGE 18
 
 
   -------         PROC          CYCLE
@@ -1096,7 +1096,7 @@ SYMBOL TABLE OF MODULE:  .\Objects\Loli (________6________A10_5____)
   C:1052H         LINE#         760
   C:1059H         LINE#         761
   C:105EH         LINE#         763
-BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  04/15/2024  19:50:03  PAGE 19
+BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  04/15/2024  19:50:44  PAGE 19
 
 
   C:1060H         LINE#         764
@@ -1156,7 +1156,7 @@ SYMBOL TABLE OF MODULE:  .\Objects\Loli (________6________A10_5____)
   C:130CH         LINE#         829
   C:130EH         LINE#         830
   C:1310H         LINE#         831
-BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  04/15/2024  19:50:03  PAGE 20
+BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  04/15/2024  19:50:44  PAGE 20
 
 
   C:1317H         LINE#         832
@@ -1217,7 +1217,7 @@ SYMBOL TABLE OF MODULE:  .\Objects\Loli (________6________A10_5____)
   C:00DEH         LINE#         915
   C:00E4H         LINE#         916
   C:00E6H         LINE#         918
-BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  04/15/2024  19:50:03  PAGE 21
+BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  04/15/2024  19:50:44  PAGE 21
 
 
   C:0163H         LINE#         943
@@ -1258,7 +1258,7 @@ SYMBOL TABLE OF MODULE:  .\Objects\Loli (________6________A10_5____)
   C:02D2H         LINE#         984
   C:02E2H         LINE#         985
   C:02EBH         LINE#         986
-BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  04/15/2024  19:50:03  PAGE 22
+BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  04/15/2024  19:50:44  PAGE 22
 
 
   C:02FBH         LINE#         987
@@ -1321,7 +1321,7 @@ SYMBOL TABLE OF MODULE:  .\Objects\Loli (________6________A10_5____)
   C:0466H         LINE#         1046
   C:0466H         LINE#         1047
   C:0466H         LINE#         1048
-BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  04/15/2024  19:50:03  PAGE 23
+BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  04/15/2024  19:50:44  PAGE 23
 
 
   C:0466H         LINE#         1049
@@ -1384,7 +1384,7 @@ SYMBOL TABLE OF MODULE:  .\Objects\Loli (________6________A10_5____)
   C:056EH         LINE#         1107
   C:0579H         LINE#         1108
   C:0579H         LINE#         1109
-BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  04/15/2024  19:50:03  PAGE 24
+BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  04/15/2024  19:50:44  PAGE 24
 
 
   C:0579H         LINE#         1110
@@ -1447,7 +1447,7 @@ SYMBOL TABLE OF MODULE:  .\Objects\Loli (________6________A10_5____)
   C:05DBH         LINE#         1164
   C:05DBH         LINE#         1165
   C:05DDH         LINE#         1166
-BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  04/15/2024  19:50:03  PAGE 25
+BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  04/15/2024  19:50:44  PAGE 25
 
 
   C:05E3H         LINE#         1167
@@ -1511,7 +1511,7 @@ SYMBOL TABLE OF MODULE:  .\Objects\Loli (________6________A10_5____)
   C:066EH         LINE#         1227
   C:0671H         LINE#         1228
   C:0671H         LINE#         1229
-BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  04/15/2024  19:50:03  PAGE 26
+BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  04/15/2024  19:50:44  PAGE 26
 
 
   C:0674H         LINE#         1231
@@ -1571,7 +1571,7 @@ SYMBOL TABLE OF MODULE:  .\Objects\Loli (________6________A10_5____)
   C:07A9H         LINE#         1300
   C:07ACH         LINE#         1302
   C:07ACH         LINE#         1303
-BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  04/15/2024  19:50:03  PAGE 27
+BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  04/15/2024  19:50:44  PAGE 27
 
 
   C:07AFH         LINE#         1304
@@ -1631,7 +1631,7 @@ SYMBOL TABLE OF MODULE:  .\Objects\Loli (________6________A10_5____)
   C:0878H         LINE#         1380
   C:0885H         LINE#         1381
   C:088CH         LINE#         1382
-BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  04/15/2024  19:50:03  PAGE 28
+BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  04/15/2024  19:50:44  PAGE 28
 
 
   C:088EH         LINE#         1384
@@ -1691,7 +1691,7 @@ SYMBOL TABLE OF MODULE:  .\Objects\Loli (________6________A10_5____)
   C:0E43H         PUBLIC        ?C?LLDIDATA0
   -------         ENDMOD        ?C?LLDIDATA0
 
-BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  04/15/2024  19:50:03  PAGE 29
+BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  04/15/2024  19:50:44  PAGE 29
 
 
   -------         MODULE        ?C?LSTIDATA

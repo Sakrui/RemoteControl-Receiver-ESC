@@ -45,21 +45,21 @@ sfr PCA_PWM2 = 0xf4;
 
 /**************************************************************************/
 // 引脚定义
-sbit LED = P1 ^ 0; // 定义指示灯
+sbit LED = P1 ^ 7; // 定义指示灯
 
 sbit CH1 = P3 ^ 7; // 定义8个通道输出
 sbit CH2 = P3 ^ 6;
 sbit CH3 = P3 ^ 5;
-sbit CH4 = P3 ^ 4;
-sbit CH5 = P3 ^ 3;
-sbit CH6 = P3 ^ 2;
-sbit CH7 = P3 ^ 1;
-sbit CH8 = P3 ^ 0;
+sbit CH7 = P3 ^ 4;
+sbit CH8 = P3 ^ 3;
+sbit CH4 = P3 ^ 2;
+sbit CH5 = P3 ^ 1;
+sbit CH6 = P3 ^ 0;
 
-sbit MDO = P1 ^ 5; // 定义无线模块的管脚
-sbit SCK = P5 ^ 4;
+sbit MDO = P1 ^ 4; // 定义无线模块的管脚
+sbit SCK = P1 ^ 5;
 sbit CE = P5 ^ 5;
-sbit IRQ = P1 ^ 4;
+sbit IRQ = P5 ^ 4;
 sbit MDI = P1 ^ 3;
 sbit CSN = P1 ^ 2;
 
@@ -770,8 +770,8 @@ void Cycle() // 3ms ?
 
 		last_adc1 = (adc1 + last_adc1 * 9 / 10);
 
-		P1ASF = 0x02;	  // P1.1
-		ADC_CONTR = 0x89; // P1.1/启动转化/清除标志
+		P1ASF = 0x40;	  // P1.6
+		ADC_CONTR = 0x8E; // P1.6/启动转化/清除标志
 	}
 	else if (t_adc == 2)
 	{
@@ -788,22 +788,22 @@ void Cycle() // 3ms ?
 
 void initial()
 {
-	CH6 = 1; // 如果CH5与CH6被短接，重新对码
+	CH4 = 1; // 如果CH5与CH6被短接，重新对码
 	CH5 = 0;
 	Delay1ms();
-	if (CH6 == 0) // 修正通道6插上舵机不能用
+	if (CH4 == 0) // 修正通道6插上舵机不能用
 	{
 		P3M0 = 0x02; // 插上舵机也会使CH6为0，所以将CH5设为推挽
 		CH5 = 1;
 		Delay1ms();
-		if (CH6)
+		if (CH4)
 			restar = 1; // 如果CH6被拉高，说明5/6通道短接，启动重新对码
 	}
 	CH5 = 0;
-	CH6 = 0;
+	CH4 = 0;
 
 	P3M0 = 0xff;
-	P1M1 = 0x02; // 将通道输出IO口配置为推挽模式，保证正常驱动电调与舵机
+	P1M1 = 0x40; // 将通道输出IO口配置为推挽模式，保证正常驱动电调与舵机
 	// 00000010
 	// 11001111
 	// 12873456 CH ?
