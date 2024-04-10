@@ -6,7 +6,7 @@
 /////////////////////////////////////////////////////
 // 引脚
 /////////////////////////////////////////////////////
-sbit LED = P3 ^ 2;
+sbit LED = P1 ^ 0;
 sbit KEY = P3 ^ 3;
 sbit PPM_OUT = P3 ^ 0;
 
@@ -83,9 +83,8 @@ typedef union
 // 数据类型
 /////////////////////////////////////////////////////
 /*****************A7105*********************/
-/**
- * Register addresses
- */
+
+/* Register addresses */
 typedef enum
 {
 	A7105_00_MODE = 0x00,
@@ -154,9 +153,7 @@ typedef enum
 	A7105_MODE_0_TRER = 0x01,  // [0]: TRX is disabled. [1]: TRX is enabled.
 } A7105_00_MODE_t;
 
-/**
- * A7105 states for strobe
- */
+/*  A7105 states for strobe */
 typedef enum
 {
 	A7105_Read = 0x40,
@@ -483,44 +480,42 @@ void EEPROM_read(u16 address, u8 *buffer, u16 lengh)
 
 /*********************SPI**************************/
 // 定义寄存器位
-#define SSIG 0x80  // SPCTL.7
-#define SPEN 0x40  // SPCTL.6
-#define DORD 0x20  // SPCTL.5
-#define MSTR 0x10  // SPCTL.4
-#define CPOL 0x08  // SPCTL.3
-#define CPHA 0x04  // SPCTL.2
-#define SPIF 0x80  // SPSTAT.7
-#define WCOL 0x40  // SPSTAT.6
-#define SPI_LSB 0  // 定义为1时低位先行,为0时高位先行
-#define SPI_CPOL 0 // 定义空闲时的电平
+// SPCTL
+#define SSIG 0x80 // SPCTL.7
+#define SPEN 0x40 // SPCTL.6
+#define DORD 0x20 // [1]:LSB低位先行, [0]:MSB高位先行
+#define MSTR 0x10 // SPCTL.4
+#define CPOL 0x08 // [1,0]:SCLK空闲时电平
+#define CPHA 0x04 // [1]:前沿驱动,后沿采样, [0]:后沿(SS低)驱动,前沿采样
+				  // 时钟相位
+//  SPSTAT
+#define SPIF 0x80 // SPSTAT.7
+#define WCOL 0x40 // SPSTAT.6
 
-// 定义时钟相位
-// 0 前时钟沿采样，后时钟沿输出
-// 1 前时钟沿输出，后时钟沿采样
 // SPI总线速率@15W/15F
 #define SPI_SPEED_4 0  // CPU_CLK/4
 #define SPI_SPEED_8 1  // CPU_CLK/8
 #define SPI_SPEED_16 2 // CPU_CLK/16
 #define SPI_SPEED_32 3 // CPU_CLK/32
-#define SPI_CPHA 0
-#define SPI_WOK (SPSTAT & SPIF) // 发送完成
+
+#define SPI_WFin (SPSTAT & SPIF) // 发送完成
+#define SPI_DATA (SPDAT)		 // SPI数据
 
 void SPI_Init()
 {
-	SPSTAT = SPIF | WCOL;
-	// SPI使能，主机，方向，空闲电平，时序，速度
-	SPCTL = (SPI_LSB << 5) | (SPI_CPOL << 3) | (SPI_CPHA << 2) | SPI_SPEED_4; // 忽略ss脚,主模式,
-	SPCTL |= SSIG | SPEN | MSTR;											  // 忽略ss脚,主模式,
+	SPSTAT = SPIF | WCOL; // 标志位清零
+	// SPI使能，主机，数据方向，空闲电平，时序，速度
+	SPCTL = SSIG | SPEN | MSTR | SPI_SPEED_4; // 忽略ss脚
+
+	// SPCIL &= ~(DORD | CPOL | CPHA);
 }
-#define SPI_RW(_v)            \
-	do                        \
+#define SPI_RW(_byte)         \
 	{                         \
-		SPDAT = (_v);         \
-		while (!SPI_WOK)      \
+		SPI_DATA = _byte;     \
+		while (!SPI_WFin)     \
 			;                 \
 		SPSTAT = SPIF | WCOL; \
-	} while (0)
-#define SPI_DATA (SPDAT)
+	}
 
 /********************UART*****************/
 #define T2_HL 0x10000 - FOSC_M / 4 * 10
@@ -613,7 +608,7 @@ void PCA_Init()
 
 void ADC_Init()
 {
-	P1ASF = 0x01;						 // 设置P1.0口为A/D口
+	P1ASF = 0x00;						 // 设置P1.0口为A/D口
 	ADC_RES = 0;						 // 清除结果寄存器
 	ADC_CONTR = ADC_POWER | ADC_SPEEDLL; // 选择P1.0为A/D输入(默认)
 	ADC_BEGIN(0);						 //?
