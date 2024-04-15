@@ -1237,9 +1237,9 @@ void ET0_isr() interrupt 1 // 定时器0用作信号输出
 		case 1:
 			if (CH1_PWM) // PWM输出 0.256ms ~3.9KHz
 			{
-				PCA_PWM2 = (CH_data[0] < 100) ? 0x03 : 0x00; // 死区100
-				CCAP2H = ~(CH_data[0] >> 2);				 // 9.8%~100%
-															 // CCAP2L
+				PCA_PWM2 = (CH_data[0] < 100) ? 0x03 : 0x00;			// 死区100
+				CCAP2H = (CH_data[0] > 925) ? 0x00 : ~(CH_data[0] >> 2); // 9.8%~90.3%
+																		// CCAP2L
 			}
 			else if (CH1_SW) // 输出电平信号
 				CH1 = (CH_data[0] < 500) ? 0 : 1;
@@ -1262,7 +1262,7 @@ void ET0_isr() interrupt 1 // 定时器0用作信号输出
 			if (CH2_PWM)
 			{
 				PCA_PWM1 = (CH_data[1] < 100) ? 0x03 : 0x00;
-				CCAP1H = ~(CH_data[1] >> 2);
+				CCAP1H = (CH_data[1] > 925) ? 0x00 : ~(CH_data[1] >> 2);
 			}
 			else if (CH2_SW)
 			{
