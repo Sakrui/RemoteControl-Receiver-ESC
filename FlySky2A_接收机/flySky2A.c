@@ -4,27 +4,6 @@
 #include <stdio.h>
 
 /////////////////////////////////////////////////////
-// 引脚
-/////////////////////////////////////////////////////
-sbit LED = P1 ^ 7;
-sbit KEY = P3 ^ 1;
-// sbit PPM_OUT = P3 ^ 0;
-
-// 不可更改
-// sbit A7105_SCK	= P1^5;
-// sbit A7105_SDA 	= P1^3;			//MOSI
-// sbit A7105_GIO2 = P1^4;			//MISO
-// sbit A7105_GIO1 = 	P1^1;
-
-sbit A7105_CS = P1 ^ 2;
-
-sbit CH1 = P3 ^ 7;
-sbit CH2 = P3 ^ 6;
-sbit CH5 = P3 ^ 4;
-sbit CH6 = P3 ^ 3;
-sbit CH3 = P3 ^ 2;
-sbit CH4 = P3 ^ 0;
-/////////////////////////////////////////////////////
 // 数据类型
 /////////////////////////////////////////////////////
 #define u8 unsigned char
@@ -47,24 +26,62 @@ typedef union
 } halfword_t;
 
 /////////////////////////////////////////////////////
+// 引脚
+/////////////////////////////////////////////////////
+sbit LED = P1 ^ 7;
+
+// sbit PPM_OUT = P3 ^ 0;
+
+// 不可更改
+// sbit A7105_SCK	= P1^5;
+// sbit A7105_SDA 	= P1^3;			//MOSI
+// sbit A7105_GIO2 = P1^4;			//MISO
+// sbit A7105_GIO1 = 	P1^1;
+
+sbit A7105_CS = P1 ^ 2;
+
+sbit CH3 = P3 ^ 7;
+sbit CH4 = P3 ^ 6;
+// sbit IRQ = P3 ^ 5;
+
+sbit CH5 = P3 ^ 4;
+sbit CH6 = P3 ^ 3;
+
+sbit CH1 = P3 ^ 2;
+sbit KEY = P3 ^ 1; // sbit SBUS = P3 ^ 1;
+sbit CH2 = P3 ^ 0;
+
+/////////////////////////////////////////////////////
 // 宏
 /////////////////////////////////////////////////////
 // #define FOSC_M 12			//晶振频率(M)
-// #define FOSC_M 11.0592			//晶振频率(M)
+// #define FOSC_M 11.0592		//晶振频率(M)
 // #define FOSC_M 30			//晶振频率(M)
 // #define FOSC_M 20			//晶振频率(M)
 #define FOSC_M 24 // 晶振频率(M)
 
+#define PWM_1 2 // CH3
+#define PWM_2 3 // CH4
+
 typedef enum
 {
-	CH1_PWM = 1,
-	CH2_PWM = 1,
+	PWM_CH1 = 1,
+	PWM_CH2 = 1,
+
+	CH1_EN = 1,
+	CH2_EN = 1,
+	CH3_EN = 0,
+	CH4_EN = 0,
+	CH5_EN = 1,
+	CH6_EN = 1,
+
 	CH1_SW = 0,
 	CH2_SW = 0,
 	CH3_SW = 0,
 	CH4_SW = 0,
 	CH5_SW = 0,
 	CH6_SW = 0,
+
 } CH_Ctrl;
 
 //
@@ -618,9 +635,9 @@ void PCA_Init()
 					 // (可测得从低电平开始的整个周期)
 	PCA_PWM2 = 0x03; // (PWM寄存器)
 	PCA_PWM1 = 0x03; // 8位PWM/始终低电平
-	if (CH1_PWM)
+	if (PWM_CH1)
 		CCAPM2 = 0x42; // PWM模式(PCA模块1,2)使能
-	if (CH2_PWM)
+	if (PWM_CH2)
 		CCAPM1 = 0x42;
 }
 /********************ADC*****************/
@@ -907,7 +924,7 @@ void FS_2A_Connect()
 void FS_2A_Init()
 {
 	KEY = 1; // 对频按键
-	CH3 = 0;
+	CH1 = 0;
 	RxID = *((u32 *)ID_ADDR_RAM); // 使用STC的ID号前4个字节作为rxID
 	RFconfig_Load();
 	if (restart | ~KEY)
@@ -1181,12 +1198,8 @@ void ET0_ISR() interrupt 1 // 定时器0用作信号输出
 	switch (PWM_cnt)
 	{
 	case 1:
-		if (CH1_PWM) // PWM输出 0.256ms ~3.9KHz
-		{
-			PCA_PWM2 = (rcData[0].raw < 1100) ? 0x03 : 0x00;							   // 死区100(10%)
-			CCAP2H = (rcData[0].raw > 1980) ? 0x00 : ~((rcData[0].raw - 1000) * 32 / 125); // 10%~98%(100%)
-		}																				   // CCAP2L
-		else if (CH1_SW)																   // 输出电平信号
+
+		if (CH1_SW) // 输出电平信号
 			CH1 = (rcData[0].raw < 1500) ? 0 : 1;
 		else // 输出舵量
 			CH1 = 1;
@@ -1196,7 +1209,7 @@ void ET0_ISR() interrupt 1 // 定时器0用作信号输出
 		break;
 
 	case 2:
-		if (!CH1_PWM && !CH1_SW) //!&&
+		if (!CH1_SW) //!&&
 			CH1 = 0;
 
 		temp = u16_TIMER_12T_us(rcData[1].raw); // 1000~2000/值
@@ -1204,12 +1217,7 @@ void ET0_ISR() interrupt 1 // 定时器0用作信号输出
 		break;
 
 	case 3:
-		if (CH2_PWM)
-		{
-			PCA_PWM1 = (rcData[1].raw < 1100) ? 0x03 : 0x00;
-			CCAP1H = (rcData[1].raw > 1980) ? 0x00 : ~((rcData[1].raw - 1000) * 32 / 125);
-		}
-		else if (CH2_SW)
+		if (CH2_SW)
 			CH2 = (rcData[1].raw < 1500) ? 0 : 1;
 		else
 			CH2 = 1;
@@ -1219,7 +1227,7 @@ void ET0_ISR() interrupt 1 // 定时器0用作信号输出
 		break;
 
 	case 4:
-		if (!CH2_PWM && !CH2_SW)
+		if (!CH2_SW)
 			CH2 = 0;
 
 		temp = u16_TIMER_12T_us(rcData[2].raw);
@@ -1227,7 +1235,12 @@ void ET0_ISR() interrupt 1 // 定时器0用作信号输出
 		break;
 
 	case 5:
-		if (CH3_SW)
+		if (PWM_CH1) // PWM输出 0.256ms ~3.9KHz
+		{
+			PCA_PWM2 = (rcData[PWM_1].raw < 1100) ? 0x03 : 0x00;								   // 死区100(10%)
+			CCAP2H = (rcData[PWM_1].raw > 1980) ? 0x00 : ~((rcData[PWM_1].raw - 1000) * 32 / 125); // 10%~98%(100%)
+		}																						   // CCAP2L
+		else if (CH3_SW)
 			CH3 = (rcData[2].raw < 1500) ? 0 : 1;
 		else
 			CH3 = 1;
@@ -1237,7 +1250,7 @@ void ET0_ISR() interrupt 1 // 定时器0用作信号输出
 		break;
 
 	case 6:
-		if (!CH3_SW)
+		if (!CH3_SW && !PWM_CH1)
 			CH3 = 0;
 
 		temp = u16_TIMER_12T_us(rcData[3].raw);
@@ -1245,7 +1258,12 @@ void ET0_ISR() interrupt 1 // 定时器0用作信号输出
 		break;
 
 	case 7:
-		if (CH4_SW)
+		if (PWM_CH2)
+		{
+			PCA_PWM1 = (rcData[PWM_2].raw < 1100) ? 0x03 : 0x00;
+			CCAP1H = (rcData[PWM_2].raw > 1980) ? 0x00 : ~((rcData[PWM_2].raw - 1000) * 32 / 125);
+		}
+		else if (CH4_SW)
 			CH4 = (rcData[3].raw < 1500) ? 0 : 1;
 		else
 			CH4 = 1;
@@ -1255,7 +1273,7 @@ void ET0_ISR() interrupt 1 // 定时器0用作信号输出
 		break;
 
 	case 8:
-		if (!CH4_SW)
+		if (!CH4_SW && !PWM_CH2)
 			CH4 = 0;
 
 		temp = u16_TIMER_12T_us(rcData[4].raw);
