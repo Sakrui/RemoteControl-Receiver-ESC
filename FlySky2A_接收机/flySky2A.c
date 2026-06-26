@@ -1097,7 +1097,7 @@ void uart_isr() interrupt 4 {
 		RI = 0;
 	}
 }
-/*
+/* PPM
 //@24M,12T
 #define GET_CHANNEL_HT(_us) (0x10000 - (((_us) << 1) - 800))
 #define GET_CHANNEL_LT(_us) (0x10000 - ((_us) << 1))
@@ -1134,11 +1134,28 @@ void tim0_isr() interrupt 1
 
 void ET0_ISR() interrupt 1	// 定时器0用作信号输出
 {
+	if (PWM_CH1)  // PWM输出 0.256ms ~3.9KHz
+	{
+		PCA_PWM2 = (rcData[PWM_1].raw < 1010) ? 0x03 : 0x00;  // 死区10(1%)
+		CCAP2H =
+			(rcData[PWM_1].raw > 1990)
+				? 0x00
+				: ~((rcData[PWM_1].raw - 1000) * 32 / 125);	 // 1%~99%(100%)
+															 // CCAP2L
+	}
+	if (PWM_CH2) {
+		PCA_PWM1 = (rcData[PWM_2].raw < 1010) ? 0x03 : 0x00;
+		CCAP1H = (rcData[PWM_2].raw > 1990)
+					 ? 0x00
+					 : ~((rcData[PWM_2].raw - 1000) * 32 / 125);
+	}
+
 	PWM_cnt++;
 	switch (PWM_cnt) {
 		case 1:
-
-			if (CH1_SW)	 // 输出电平信号
+			if (PWM_CH1)
+				;
+			else if (CH1_SW)  // 输出电平信号
 				CH1 = (rcData[0].raw < 1500) ? 0 : 1;
 			else  // 输出舵量
 				CH1 = 1;
@@ -1156,7 +1173,9 @@ void ET0_ISR() interrupt 1	// 定时器0用作信号输出
 			break;
 
 		case 3:
-			if (CH2_SW)
+			if (PWM_CH2)
+				;
+			else if (CH2_SW)
 				CH2 = (rcData[1].raw < 1500) ? 0 : 1;
 			else
 				CH2 = 1;
@@ -1166,23 +1185,14 @@ void ET0_ISR() interrupt 1	// 定时器0用作信号输出
 			break;
 
 		case 4:
-			if (!CH2_SW) CH2 = 0;
+			if (!CH2_SW && !PWM_CH2) CH2 = 0;
 
 			temp = u16_TIMER_12T_us(rcData[2].raw);
 			TL0 = temp, TH0 = temp >> 8;
 			break;
 
 		case 5:
-			if (PWM_CH1)  // PWM输出 0.256ms ~3.9KHz
-			{
-				PCA_PWM2 =
-					(rcData[PWM_1].raw < 1100) ? 0x03 : 0x00;  // 死区100(10%)
-				CCAP2H = (rcData[PWM_1].raw > 1980)
-							 ? 0x00
-							 : ~((rcData[PWM_1].raw - 1000) * 32 /
-								 125);	// 10%~98%(100%)
-			}  // CCAP2L
-			else if (CH3_SW)
+			if (CH3_SW)
 				CH3 = (rcData[2].raw < 1500) ? 0 : 1;
 			else
 				CH3 = 1;
@@ -1192,19 +1202,14 @@ void ET0_ISR() interrupt 1	// 定时器0用作信号输出
 			break;
 
 		case 6:
-			if (!CH3_SW && !PWM_CH1) CH3 = 0;
+			if (!CH3_SW) CH3 = 0;
 
 			temp = u16_TIMER_12T_us(rcData[3].raw);
 			TL0 = temp, TH0 = temp >> 8;
 			break;
 
 		case 7:
-			if (PWM_CH2) {
-				PCA_PWM1 = (rcData[PWM_2].raw < 1100) ? 0x03 : 0x00;
-				CCAP1H = (rcData[PWM_2].raw > 1980)
-							 ? 0x00
-							 : ~((rcData[PWM_2].raw - 1000) * 32 / 125);
-			} else if (CH4_SW)
+			if (CH4_SW)
 				CH4 = (rcData[3].raw < 1500) ? 0 : 1;
 			else
 				CH4 = 1;
@@ -1214,7 +1219,7 @@ void ET0_ISR() interrupt 1	// 定时器0用作信号输出
 			break;
 
 		case 8:
-			if (!CH4_SW && !PWM_CH2) CH4 = 0;
+			if (!CH4_SW) CH4 = 0;
 
 			temp = u16_TIMER_12T_us(rcData[4].raw);
 			TL0 = temp, TH0 = temp >> 8;
