@@ -1185,7 +1185,7 @@ void ET0_ISR() interrupt 1	// 定时器0用作信号输出
 			break;
 
 		case 3:
-			if (PWM_CH2)
+			if (PWM_CH2 || !CH2_EN)
 				;
 			else if (CH2_SW)
 				CH2 = (rcData[CH2_Data].raw < 1500) ? 0 : 1;
@@ -1197,9 +1197,9 @@ void ET0_ISR() interrupt 1	// 定时器0用作信号输出
 			break;
 
 		case 4:
-			if (!CH2_SW && !PWM_CH2) CH2 = 0;
+			if (!CH2_SW && !PWM_CH2 && CH2_EN) CH2 = 0;
 
-			temp = u16_TIMER_12T_us(rcData[CH3_Data].raw);
+			temp = u16_TIMER_12T_us(rcData[CH3_Data].raw * 2 - 1501);
 			TL0 = temp, TH0 = temp >> 8;
 			break;
 
