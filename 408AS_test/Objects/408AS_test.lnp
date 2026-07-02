@@ -1,3 +1,0 @@
-".\Objects\408AS_test.obj" 
-TO ".\Objects\408AS_test" 
-PRINT(".\Listings\408AS_test.m51") RAMSIZE(256) 

@@ -1,0 +1,35 @@
+# ============ Keil / C51 编译垃圾文件 ============
+*.lock
+*.crf
+*.o
+*.obj
+*.d
+*.axf
+*.plg
+*.opt
+*.lst
+# *.m51
+# *.hex
+*.build_log.htm
+*.log
+*.lnp
+*.dep
+*.map
+
+!uv4.log
+
+# ============ Keil 工程临时文件夹（你冲突的重灾区）============
+# **/Listings/
+**/Objects/*
+!*.hex
+**/Debug/
+**/Release/
+
+# ============ VS Code 本地配置（编码、工作区状态等）============
+# .vscode/
+*.code-workspace
+
+# ============ Keil 用户个性化设置（避免不同电脑乱改工程文件）============
+# *.uvguix.*
+# *.uvoptx.env
+

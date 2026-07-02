@@ -1,3 +1,0 @@
-".\Objects\flySky2A.obj" 
-TO ".\Objects\FlySky_2A" 
-PRINT(".\Listings\FlySky_2A.m51") RAMSIZE(256) 
