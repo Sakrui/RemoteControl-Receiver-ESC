@@ -59,8 +59,20 @@ sbit CH2 = P3 ^ 0;
 // #define FOSC_M 20			//晶振频率(M)
 #define FOSC_M 24  // 晶振频率(M)
 
-#define PWM_1 2	 // CH3
-#define PWM_2 3	 // CH4
+// #define PWM1_Data 2	 // CH3
+// #define PWM2_Data 2	 // CH4
+
+typedef enum {
+	PWM1_Data = 2,	// Data_CH3
+	PWM2_Data = 2,
+
+	CH1_Data = 0,
+	CH2_Data = 0,
+	CH3_Data = 1,
+	CH4_Data = 4,
+	CH5_Data = 4,
+	CH6_Data = 5,
+} CH_Data;
 
 typedef enum {
 	PWM_CH1 = 1,
@@ -1134,20 +1146,20 @@ void tim0_isr() interrupt 1
 
 void ET0_ISR() interrupt 1	// 定时器0用作信号输出
 {
-	if (PWM_CH1)  // PWM输出 0.256ms ~3.9KHz
+	if (PWM_CH1)  // PWM输出 256*1/2us ~7.8KHz
 	{
-		PCA_PWM2 = (rcData[PWM_1].raw < 1010) ? 0x03 : 0x00;  // 死区10(1%)
+		PCA_PWM2 = (rcData[PWM1_Data].raw < 1010) ? 0x03 : 0x00;  // 死区10(1%)
 		CCAP2H =
-			(rcData[PWM_1].raw > 1990)
+			(rcData[PWM1_Data].raw > 1990)
 				? 0x00
-				: ~((rcData[PWM_1].raw - 1000) * 32 / 125);	 // 1%~99%(100%)
-															 // CCAP2L
+				: ~((rcData[PWM1_Data].raw - 1000) * 32 / 125);	 // 1%~99%(100%)
+																 // CCAP2L
 	}
 	if (PWM_CH2) {
-		PCA_PWM1 = (rcData[PWM_2].raw < 1010) ? 0x03 : 0x00;
-		CCAP1H = (rcData[PWM_2].raw > 1990)
+		PCA_PWM1 = (rcData[PWM2_Data].raw < 1010) ? 0x03 : 0x00;
+		CCAP1H = (rcData[PWM2_Data].raw > 1990)
 					 ? 0x00
-					 : ~((rcData[PWM_2].raw - 1000) * 32 / 125);
+					 : ~((rcData[PWM2_Data].raw - 1000) * 32 / 125);
 	}
 
 	PWM_cnt++;
@@ -1156,10 +1168,10 @@ void ET0_ISR() interrupt 1	// 定时器0用作信号输出
 			if (PWM_CH1)
 				;
 			else if (CH1_SW)  // 输出电平信号
-				CH1 = (rcData[0].raw < 1500) ? 0 : 1;
+				CH1 = (rcData[CH1_Data].raw < 1500) ? 0 : 1;
 			else  // 输出舵量
 				CH1 = 1;
-			// u16_TIMER_12T_us(2500-rcData[0].raw)
+			// u16_TIMER_12T_us(2500-rcData[CH1_Data].raw)
 			temp = 0x20000 - 2500 * 2 - temp;  // 2500us*8/周期
 			TL0 = temp, TH0 = temp >> 8;	   // 1000~2000/脉宽
 			break;
@@ -1168,7 +1180,7 @@ void ET0_ISR() interrupt 1	// 定时器0用作信号输出
 			if (!CH1_SW)  //!&&
 				CH1 = 0;
 
-			temp = u16_TIMER_12T_us(rcData[1].raw);	 // 1000~2000/值
+			temp = u16_TIMER_12T_us(rcData[CH2_Data].raw);	// 1000~2000/值
 			TL0 = temp, TH0 = temp >> 8;
 			break;
 
@@ -1176,7 +1188,7 @@ void ET0_ISR() interrupt 1	// 定时器0用作信号输出
 			if (PWM_CH2)
 				;
 			else if (CH2_SW)
-				CH2 = (rcData[1].raw < 1500) ? 0 : 1;
+				CH2 = (rcData[CH2_Data].raw < 1500) ? 0 : 1;
 			else
 				CH2 = 1;
 
@@ -1187,13 +1199,13 @@ void ET0_ISR() interrupt 1	// 定时器0用作信号输出
 		case 4:
 			if (!CH2_SW && !PWM_CH2) CH2 = 0;
 
-			temp = u16_TIMER_12T_us(rcData[2].raw);
+			temp = u16_TIMER_12T_us(rcData[CH3_Data].raw);
 			TL0 = temp, TH0 = temp >> 8;
 			break;
 
 		case 5:
 			if (CH3_SW)
-				CH3 = (rcData[2].raw < 1500) ? 0 : 1;
+				CH3 = (rcData[CH3_Data].raw < 1500) ? 0 : 1;
 			else
 				CH3 = 1;
 
@@ -1204,13 +1216,13 @@ void ET0_ISR() interrupt 1	// 定时器0用作信号输出
 		case 6:
 			if (!CH3_SW) CH3 = 0;
 
-			temp = u16_TIMER_12T_us(rcData[3].raw);
+			temp = u16_TIMER_12T_us(rcData[CH4_Data].raw);
 			TL0 = temp, TH0 = temp >> 8;
 			break;
 
 		case 7:
 			if (CH4_SW)
-				CH4 = (rcData[3].raw < 1500) ? 0 : 1;
+				CH4 = (rcData[CH4_Data].raw < 1500) ? 0 : 1;
 			else
 				CH4 = 1;
 
@@ -1221,13 +1233,13 @@ void ET0_ISR() interrupt 1	// 定时器0用作信号输出
 		case 8:
 			if (!CH4_SW) CH4 = 0;
 
-			temp = u16_TIMER_12T_us(rcData[4].raw);
+			temp = u16_TIMER_12T_us(rcData[CH5_Data].raw);
 			TL0 = temp, TH0 = temp >> 8;
 			break;
 
 		case 9:
 			if (CH5_SW)
-				CH5 = (rcData[4].raw < 1500) ? 0 : 1;
+				CH5 = (rcData[CH5_Data].raw < 1500) ? 0 : 1;
 			else
 				CH5 = 1;
 
@@ -1238,13 +1250,13 @@ void ET0_ISR() interrupt 1	// 定时器0用作信号输出
 		case 10:
 			if (!CH5_SW) CH5 = 0;
 
-			temp = u16_TIMER_12T_us(rcData[5].raw);
+			temp = u16_TIMER_12T_us(rcData[CH6_Data].raw);
 			TL0 = temp, TH0 = temp >> 8;
 			break;
 
 		case 11:
 			if (CH6_SW)
-				CH6 = (rcData[5].raw < 1500) ? 0 : 1;
+				CH6 = (rcData[CH6_Data].raw < 1500) ? 0 : 1;
 			else
 				CH6 = 1;
 
@@ -1255,7 +1267,7 @@ void ET0_ISR() interrupt 1	// 定时器0用作信号输出
 		case 12:
 			if (!CH6_SW) CH6 = 0;
 
-			temp = u16_TIMER_12T_us(rcData[0].raw);
+			temp = u16_TIMER_12T_us(rcData[CH1_Data].raw);
 			TL0 = temp, TH0 = temp >> 8;
 			PWM_cnt = 0;
 			break;

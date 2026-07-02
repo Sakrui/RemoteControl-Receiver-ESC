@@ -1,15 +1,13 @@
-Rebuild target 'Target 1'
+Build target 'Target 1'
 compiling flySky2A.c...
-flySky2A.c(1203): warning C294: unreachable code
-flySky2A.c(1221): warning C294: unreachable code
-flySky2A.c(1244): warning C294: unreachable code
-flySky2A.c(1254): warning C294: unreachable code
-flySky2A.c(1267): warning C294: unreachable code
-flySky2A.c(1277): warning C294: unreachable code
-flySky2A.c(1285): warning C294: unreachable code
-flySky2A.c(1303): warning C294: unreachable code
+flySky2A.c(1171): warning C294: unreachable code
+flySky2A.c(1191): warning C294: unreachable code
+flySky2A.c(1208): warning C294: unreachable code
+flySky2A.c(1225): warning C294: unreachable code
+flySky2A.c(1242): warning C294: unreachable code
+flySky2A.c(1259): warning C294: unreachable code
 linking...
-Program Size: data=97.5 xdata=67 code=4275
+Program Size: data=97.5 xdata=67 code=4272
 creating hex file from ".\Objects\FlySky_2A"...
-".\Objects\FlySky_2A" - 0 Error(s), 8 Warning(s).
+".\Objects\FlySky_2A" - 0 Error(s), 6 Warning(s).
 Build Time Elapsed:  00:00:01
