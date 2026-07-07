@@ -39,16 +39,14 @@ sbit LED = P1 ^ 7;
 
 sbit A7105_CS = P1 ^ 2;
 
-sbit CH3 = P3 ^ 7;
-sbit CH4 = P3 ^ 6;
+sbit CH2 = P3 ^ 7;
+sbit CH1 = P3 ^ 6;
 // sbit IRQ = P3 ^ 5;
-
-sbit CH5 = P3 ^ 4;
-sbit CH6 = P3 ^ 3;
-
-sbit CH1 = P3 ^ 2;
+sbit CH3 = P3 ^ 4;
+sbit CH4 = P3 ^ 3;
+sbit CH5 = P3 ^ 2;
 sbit KEY = P3 ^ 1;	// sbit SBUS = P3 ^ 1;
-sbit CH2 = P3 ^ 0;
+sbit CH6 = P3 ^ 0;
 
 /////////////////////////////////////////////////////
 // 宏
@@ -68,7 +66,7 @@ typedef enum {
 
 	CH1_Data = 0,
 	CH2_Data = 0,
-	CH3_Data = 1,
+	CH3_Data = 0,
 	CH4_Data = 4,
 	CH5_Data = 4,
 	CH6_Data = 5,
@@ -76,20 +74,20 @@ typedef enum {
 
 typedef enum {
 	PWM_CH1 = 1,
-	PWM_CH2 = 1,
+	PWM_CH2 = 0,
 
 	CH1_EN = 1,
-	CH2_EN = 1,
+	CH2_EN = 0,
 	CH3_EN = 0,
 	CH4_EN = 0,
 	CH5_EN = 1,
 	CH6_EN = 1,
 
-	CH1_SW = 0,
+	CH1_SW = 0,	 // 电机
 	CH2_SW = 0,
-	CH3_SW = 0,
-	CH4_SW = 0,
-	CH5_SW = 0,
+	CH3_SW = 0,	 // 舵机
+	CH4_SW = 1,	 // 方向
+	CH5_SW = 0,	 // 其他
 	CH6_SW = 0,
 
 } CH_Ctrl;
@@ -613,8 +611,8 @@ void PCA_Init() {
 								 // (可测得从低电平开始的整个周期)
 	PCA_PWM2 = 0x03;			 // (PWM寄存器)
 	PCA_PWM1 = 0x03;			 // 8位PWM/始终低电平
-	if (PWM_CH1) CCAPM2 = 0x42;	 // PWM模式(PCA模块1,2)使能
-	if (PWM_CH2) CCAPM1 = 0x42;
+	if (PWM_CH2) CCAPM2 = 0x42;	 // PWM模式(PCA模块1,2)使能
+	if (PWM_CH1) CCAPM1 = 0x42;
 }
 /********************ADC*****************/
 #define ADC_POWER 0x80	  // ADC电源控制位
@@ -628,10 +626,10 @@ void PCA_Init() {
 #define ADC_BEGIN(_ch) ADC_CONTR = ADC_POWER | ADC_SPEEDLL | _ch | ADC_START;
 
 void ADC_Init() {
-	P1ASF = 0x40;						  // 设置P1.6口为A/D口
+	P1ASF = 0x02;						  // 设置P1.1口为A/D口
 	ADC_RES = 0;						  // 清除结果寄存器
-	ADC_CONTR = ADC_POWER | ADC_SPEEDLL;  // 选择P1.0为A/D输入(默认)
-	ADC_BEGIN(6);						  //?
+	ADC_CONTR = ADC_POWER | ADC_SPEEDLL;  // 开启ADC|设置速度
+	ADC_BEGIN(1);						  //?
 }
 
 ////////////////////////////////////////////////
@@ -811,7 +809,7 @@ void buildAndWriteTelemetry(u8* packet) {
 			(FS_2A_TelemetryPaket_t*)packet;
 		// FIXME:BAT_ADC
 		halfword_t voltage;
-		voltage.raw = (u32)adc_voltage * 330 * 11 / 255 * 1;
+		voltage.raw = (u32)adc_voltage * 330 * 3 / 256 * 1;
 		telemertyPacket->type = FLYSKY_2A_PACKET_TELEMETRY;
 		telemertyPacket->sens[0].type = SENSOR_INT_V;
 		telemertyPacket->sens[0].number = 0;
@@ -886,7 +884,7 @@ void FS_2A_Connect() {
 
 void FS_2A_Init() {
 	KEY = 1;  // 对频按键
-	CH1 = 0;
+	CH6 = 0;
 	RxID = *((u32*)ID_ADDR_RAM);  // 使用STC的ID号前4个字节作为rxID
 	RFconfig_Load();
 	if (restart | ~KEY) FS_2A_Connect();
@@ -901,7 +899,7 @@ void PIN_Init() {
 	CH1 = 0, CH2 = 0, CH3 = 0;
 	CH4 = 0, CH5 = 0, CH6 = 0;
 	P3M0 = 0xDD;
-	P1M1 = 0x40;
+	P1M1 = 0x02;
 }
 
 #define initial()    \
@@ -1023,7 +1021,7 @@ void main() {
 
 			// 获取一次电压
 			adc_voltage = ADC_RES;
-			ADC_BEGIN(6);
+			ADC_BEGIN(1);
 			// 发送回传包
 			sendTelemetry = 1;
 		}
@@ -1146,7 +1144,7 @@ void tim0_isr() interrupt 1
 
 void ET0_ISR() interrupt 1	// 定时器0用作信号输出
 {
-	if (PWM_CH1)  // PWM输出 256*1/2us ~7.8KHz
+	if (PWM_CH2)  // PWM输出 256*1/2us ~7.8KHz
 	{
 		PCA_PWM2 = (rcData[PWM1_Data].raw < 1010) ? 0x03 : 0x00;  // 死区10(1%)
 		CCAP2H =
@@ -1155,7 +1153,7 @@ void ET0_ISR() interrupt 1	// 定时器0用作信号输出
 				: ~((rcData[PWM1_Data].raw - 1000) * 32 / 125);	 // 1%~99%(100%)
 																 // CCAP2L
 	}
-	if (PWM_CH2) {
+	if (PWM_CH1) {
 		PCA_PWM1 = (rcData[PWM2_Data].raw < 1010) ? 0x03 : 0x00;
 		CCAP1H = (rcData[PWM2_Data].raw > 1990)
 					 ? 0x00
@@ -1177,7 +1175,7 @@ void ET0_ISR() interrupt 1	// 定时器0用作信号输出
 			break;
 
 		case 2:
-			if (!CH1_SW)  //!&&
+			if (!CH1_SW && !PWM_CH1)  //!&&
 				CH1 = 0;
 
 			temp = u16_TIMER_12T_us(rcData[CH2_Data].raw);	// 1000~2000/值
